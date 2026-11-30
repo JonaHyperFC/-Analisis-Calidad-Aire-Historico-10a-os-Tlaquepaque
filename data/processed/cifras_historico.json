@@ -1,0 +1,193 @@
+{
+ "meses_validos": {
+  "PM10": 75,
+  "O3": 99,
+  "PM2.5": 28
+ },
+ "anios_representativos": [
+  2015,
+  2017,
+  2018,
+  2023,
+  2024
+ ],
+ "climatologia_pm10": {
+  "1": 62.4,
+  "2": 53.9,
+  "3": 47.7,
+  "4": 46.9,
+  "5": 55.1,
+  "6": 39.8,
+  "7": 32.0,
+  "8": 28.8,
+  "9": 29.3,
+  "10": 32.7,
+  "11": 51.1,
+  "12": 60.2
+ },
+ "tendencia": {
+  "PM10_anomalia_mensual": {
+   "S": 19.0,
+   "Z": 0.8779617372379764,
+   "p": 0.37996448354620016,
+   "sen": 0.5721428571428566,
+   "pares": 205
+  },
+  "PM10_solo_anios_representativos": {
+   "S": 11.0,
+   "Z": 0.8247860988423226,
+   "p": 0.40949304017811494,
+   "sen": 0.5454022988505756,
+   "pares": 93
+  },
+  "O3_desde_jun2017": {
+   "S": -30.0,
+   "Z": -1.7916259833241248,
+   "p": 0.07319289810389029,
+   "sen": -1.566575091575093,
+   "pares": 144
+  }
+ },
+ "anomalias_anuales": {
+  "2015": 1.9,
+  "2016": -13.5,
+  "2017": -1.3,
+  "2018": -2.0,
+  "2019": -0.1,
+  "2020": null,
+  "2021": -11.7,
+  "2022": 8.8,
+  "2023": 12.4,
+  "2024": -4.6
+ },
+ "fiestas": [
+  {
+   "invierno": "2014-2015",
+   "noches_resto": 30,
+   "mediana_resto": 92.5,
+   "p75_resto": 126.75,
+   "navidad": NaN,
+   "anio_nuevo": 197.0
+  },
+  {
+   "invierno": "2015-2016",
+   "noches_resto": 54,
+   "mediana_resto": 41.0,
+   "p75_resto": 72.0,
+   "navidad": NaN,
+   "anio_nuevo": 146.0
+  },
+  {
+   "invierno": "2016-2017",
+   "noches_resto": 28,
+   "mediana_resto": 57.5,
+   "p75_resto": 73.5,
+   "navidad": NaN,
+   "anio_nuevo": 113.0
+  },
+  {
+   "invierno": "2017-2018",
+   "noches_resto": 60,
+   "mediana_resto": 76.0,
+   "p75_resto": 115.25,
+   "navidad": 301.0,
+   "anio_nuevo": 199.0
+  },
+  {
+   "invierno": "2018-2019",
+   "noches_resto": 30,
+   "mediana_resto": 72.5,
+   "p75_resto": 103.5,
+   "navidad": 594.0,
+   "anio_nuevo": 518.0
+  },
+  {
+   "invierno": "2020-2021",
+   "noches_resto": 29,
+   "mediana_resto": 55.0,
+   "p75_resto": 79.0,
+   "navidad": NaN,
+   "anio_nuevo": 165.0
+  },
+  {
+   "invierno": "2021-2022",
+   "noches_resto": 51,
+   "mediana_resto": 92.0,
+   "p75_resto": 125.0,
+   "navidad": 436.0,
+   "anio_nuevo": 155.0
+  },
+  {
+   "invierno": "2022-2023",
+   "noches_resto": 60,
+   "mediana_resto": 104.0,
+   "p75_resto": 152.0,
+   "navidad": 258.0,
+   "anio_nuevo": 517.0
+  },
+  {
+   "invierno": "2023-2024",
+   "noches_resto": 30,
+   "mediana_resto": 45.5,
+   "p75_resto": 81.5,
+   "navidad": 163.0,
+   "anio_nuevo": NaN
+  },
+  {
+   "invierno": "2024-2025",
+   "noches_resto": 30,
+   "mediana_resto": 85.0,
+   "p75_resto": 104.5,
+   "navidad": 171.0,
+   "anio_nuevo": NaN
+  }
+ ],
+ "lluvia": {
+  "con lluvia (>1 mm)": 25.0,
+  "sin lluvia (0 mm)": 30.0,
+  "n_con": 166,
+  "n_sin": 203
+ },
+ "dow": {
+  "0": 44.4,
+  "1": 46.8,
+  "2": 46.9,
+  "3": 47.7,
+  "4": 48.4,
+  "5": 47.2,
+  "6": 40.9
+ },
+ "o3_cambio_2017": {
+  "antes": 40.4,
+  "despues": 67.1
+ },
+ "ano_nuevo_max_horario": {
+  "2014-2015": 197.0,
+  "2015-2016": 146.0,
+  "2016-2017": 113.0,
+  "2017-2018": 199.0,
+  "2018-2019": 518.0,
+  "2020-2021": 165.0,
+  "2021-2022": 155.0,
+  "2022-2023": 517.0,
+  "2023-2024": null,
+  "2024-2025": null
+ },
+ "rh_meses_excluidos": [
+  "2023-08",
+  "2023-09",
+  "2023-10",
+  "2023-11",
+  "2023-12",
+  "2024-08",
+  "2024-09",
+  "2024-10",
+  "2024-12"
+ ],
+ "pp_excluida": [
+  2017,
+  2023
+ ],
+ "pico_horario_seca": 8,
+ "pico_o3": 14
+}

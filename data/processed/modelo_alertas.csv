@@ -1,0 +1,7 @@
+﻿H,modelo,horas_observadas_sobre_umbral,aciertos,falsas_alarmas,omisiones,POD,FAR,CSI
+1,Gradient boosting,1440,1056,308,384,0.733,0.226,0.604
+1,Persistencia,1440,1015,421,425,0.705,0.293,0.545
+2,Gradient boosting,1433,830,403,603,0.579,0.327,0.452
+2,Persistencia,1433,767,657,666,0.535,0.461,0.367
+3,Gradient boosting,1428,761,473,667,0.533,0.383,0.4
+3,Persistencia,1428,631,783,797,0.442,0.554,0.285

@@ -1,0 +1,19 @@
+﻿conjunto,H,modelo,MAE,RMSE,R2,n,mejora_RMSE_vs_persistencia_%
+validación 2023,1,Gradient boosting,11.1304,17.1797,0.8198,8448,13.1917
+validación 2023,1,Ridge (lineal),12.009,18.3753,0.7938,8448,7.1503
+validación 2023,1,Persistencia,12.7174,19.7904,0.7608,8448,0.0
+prueba 2024,1,Gradient boosting,10.4933,14.2674,0.7404,7556,10.5594
+prueba 2024,1,Ridge (lineal),10.8915,14.5775,0.7289,7556,8.615
+prueba 2024,1,Persistencia,11.5901,15.9518,0.6754,7556,0.0
+validación 2023,2,Gradient boosting,15.9818,24.3052,0.6402,8412,20.3678
+validación 2023,2,Ridge (lineal),17.0823,25.7538,0.5961,8412,15.6217
+validación 2023,2,Persistencia,20.0983,30.5218,0.4327,8412,0.0
+prueba 2024,2,Gradient boosting,13.912,18.7058,0.5572,7499,20.3169
+prueba 2024,2,Ridge (lineal),14.5991,19.4223,0.5227,7499,17.2647
+prueba 2024,2,Persistencia,17.2447,23.4753,0.3027,7499,0.0
+validación 2023,3,Gradient boosting,17.9762,26.8901,0.5607,8391,27.9669
+validación 2023,3,Ridge (lineal),19.322,28.8451,0.4945,8391,22.7298
+validación 2023,3,Persistencia,25.0822,37.3302,0.1533,8391,0.0
+prueba 2024,3,Gradient boosting,14.9678,20.2125,0.4854,7480,26.745
+prueba 2024,3,Ridge (lineal),15.878,21.0524,0.4417,7480,23.7011
+prueba 2024,3,Persistencia,20.3543,27.592,0.041,7480,0.0

@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aire de Tlaquepaque: 10 años y 3 horas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: informe de cierre del Equipo 4, continuidad visual exacta con el Sprint 2 (misma paleta, tipografía y componentes).
+   IDEA: el registro de una estación de monitoreo: diez años de datos y, al final, la hoja del pronóstico.
+   PICTURE: portada con la lectura observada y lo que el modelo anticipó; tablero con "ahora + 3 h" y la franja histórica.
+   COLOUR/TYPE: verde tinta #1f3d33, lima #d7ed9b, naranja para lo predicho; Bricolage Grotesque + IBM Plex (identidad del Sprint 2).
+   LAYOUT: secciones-diapositiva apiladas con modo Presentar; el tablero vive en una banda propia con barra de control fija. */
+:root{
+  color-scheme:light;
+  --bg:#f5f6f1; --bg2:#eef1e8; --panel:#ffffff; --panel2:#f3f6ee; --line:#dfe1de; --fg:#1f3d33; --muted:#5f6b64; --faint:#8f9891;
+  --ink:#1f3d33; --lime:#d7ed9b; --mist:#e8efdd; --accent:#688252; --hist:#8cab70;
+  --obs:#1f3d33; --pred:#c4661f; --h1:#a8501a; --h2:#d9822b; --h3:#ecb06f; --ridge:#6c8ea4; --pers:#9aa39c;
+  --good:#89c5a1; --ok:#f2d472; --bad:#eea26e; --vbad:#bf6871; --xbad:#b599c9; --none:#e3e6e1;
+  --goodTxt:#3d7a55; --badTxt:#a2434f;
+  --seq0:#eef3e4; --seq1:#1f3d33; --grid:rgba(31,61,51,.08);
+  --f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;margin:0;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.05}
+h3{font-size:1.12rem;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+p{margin:0}
+a{color:var(--accent)}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.progress{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:3px;background:linear-gradient(90deg,var(--hist),var(--ink));width:0;z-index:30}
+.dock{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:30;display:flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:5px}
+.dock button{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:.78rem;color:var(--fg);padding:9px 12px;border-radius:999px}
+.dock button:hover{background:var(--panel2)}
+.dock button:focus-visible{outline:2px solid var(--accent)}
+.dock .count{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:0 6px;min-width:62px;text-align:center}
+.dock .present{background:var(--ink);color:var(--lime);font-weight:500}
+.slide{padding-block:clamp(56px,8vw,104px);border-top:1px solid var(--line);position:relative}
+.slide-head{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:baseline;margin-bottom:30px}
+.slide-head .idx{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);grid-row:span 2;padding-top:.6em}
+.slide-head .lede{grid-column:2;color:var(--muted);max-width:70ch;font-size:1.06rem}
+html.present .slide{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start}
+html.present{scroll-snap-type:y mandatory}
+/* portada */
+.hero{border-top:0;padding-block:0;background:radial-gradient(90% 80% at 85% 40%,#e3f0c4,transparent 62%),var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;padding-block:clamp(56px,8vw,96px)}
+.inst{display:flex;flex-direction:column;gap:2px}
+.inst b{font-family:var(--f-display);font-size:1.25rem;letter-spacing:-.01em}
+.hero h1{font-size:clamp(2.5rem,6vw,4.9rem);line-height:.96;margin-top:28px;color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--pred)}
+.hero .sub{margin-top:18px;font-size:1.1rem;color:var(--muted);max-width:54ch}
+.meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;margin-top:30px;max-width:640px}
+.meta-grid div{display:flex;flex-direction:column;gap:3px}
+.team{padding:0;margin:0}
+.team li{list-style:none;display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.team .code{font-family:var(--f-mono);color:var(--muted);font-size:.84rem}
+.readout{align-self:center;background:var(--panel);box-shadow:0 24px 48px -30px rgba(31,61,51,.5);border:1px solid var(--line);border-radius:16px;padding:22px}
+.readout .big{font-family:var(--f-display);font-weight:800;font-size:clamp(2.8rem,6vw,4.2rem);line-height:1;letter-spacing:-.03em}
+.readout .unit{font-family:var(--f-mono);font-size:.9rem;color:var(--muted);margin-left:6px}
+.readout .note{font-size:.86rem;color:var(--muted);margin-top:10px}
+/* componentes */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card p+p{margin-top:10px}
+.prose{max-width:70ch}
+.prose p+p{margin-top:14px}
+.cite{font-family:var(--f-mono);font-size:.8em;color:var(--muted);white-space:nowrap}
+.q{font-family:var(--f-display);font-size:clamp(1.4rem,2.8vw,2rem);line-height:1.18;font-weight:600;letter-spacing:-.015em;border-left:3px solid var(--accent);padding-left:18px;max-width:34ch}
+.q+.q{margin-top:18px}
+.obj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px;margin-top:30px;padding:0;counter-reset:o}
+.obj li{list-style:none;display:grid;grid-template-columns:34px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line);counter-increment:o}
+.obj li::before{content:counter(o,decimal-leading-zero);font-family:var(--f-mono);font-size:.8rem;color:var(--accent);padding-top:3px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.step{padding:22px 18px 18px 0;border-top:2px solid var(--line);position:relative}
+.step::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+.step .file{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);overflow-wrap:anywhere}
+.step h3{margin:8px 0;font-size:1.02rem}
+.step ul{margin:0;padding-left:18px;color:var(--muted);font-size:.9rem}
+.rules{margin-top:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg2)}
+.rule b{display:block;font-family:var(--f-display);font-weight:600;margin-bottom:4px}
+.rule span{font-size:.9rem;color:var(--muted)}
+.rule.new{background:#fbf3e6;border-color:#f0d6b3}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0}
+.fig+.fig{margin-top:22px}
+.fig header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.fig header .t{display:flex;flex-direction:column;gap:6px;flex:1 1 380px}
+.fig .tag{font-family:var(--f-mono);font-size:.72rem;color:var(--accent);letter-spacing:.1em}
+.fig .sub{color:var(--muted);font-size:.9rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 8px;font-size:.84rem;color:var(--muted)}
+.legend .it{display:inline-flex;align-items:center;gap:7px}
+.legend .sw{width:14px;height:14px;border-radius:3px;flex:none}
+.legend .ln{width:22px;height:0;border-top:3px solid;flex:none}
+.legend .ds{width:22px;height:0;border-top:2px dashed;flex:none}
+.legend .hx{width:14px;height:14px;border-radius:3px;flex:none;background:repeating-linear-gradient(135deg,var(--none) 0 3px,transparent 3px 6px);border:1px solid var(--none)}
+.legend .bx{width:14px;height:14px;border-radius:2px;flex:none;border:2px solid var(--fg)}
+.legend .dt{width:8px;height:8px;border-radius:50%;flex:none}
+.legend .gr{width:110px;height:10px;border-radius:3px;flex:none}
+.legend .gwrap{display:inline-flex;flex-direction:column;gap:2px}
+.legend .gticks{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.7rem}
+.plot{position:relative;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.plot svg{display:block;width:100%;height:auto;overflow:visible}
+.plot.wide svg{min-width:680px}
+.takeaway{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:12px;font-size:.95rem}
+.takeaway::before{content:"Hallazgo";font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);padding-top:3px}
+.takeaway.lim::before{content:"Limitación";color:var(--badTxt)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:var(--bg2);flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:.8rem;padding:7px 12px;border-radius:7px;color:var(--muted);transition:background .2s,color .2s}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button:focus-visible{outline:2px solid var(--accent)}
+.seg.tiny button{padding:5px 8px;font-size:.74rem}
+svg text{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+svg .axis path,svg .axis line{stroke:var(--line)}
+svg .grid line{stroke:var(--grid)}
+svg .grid path{display:none}
+svg .ttl{fill:var(--fg);font-family:var(--f-body);font-weight:600;font-size:12px}
+.tip{position:fixed;pointer-events:none;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.82rem;line-height:1.4;box-shadow:0 12px 30px rgba(31,61,51,.18);max-width:280px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+.tip.on{opacity:1;transform:none}
+.tip b{font-family:var(--f-display)}
+.tip .r{display:flex;justify-content:space-between;gap:14px;font-family:var(--f-mono);font-size:.78rem}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.72rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;background:var(--panel)}
+.pill i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap;font-weight:500}
+.badge.obs{background:var(--obs);color:#fff}
+.badge.his{background:#e4eed8;color:#3e5a2c;border:1px solid #c9dbb4}
+.badge.pre{background:#fbe8d6;color:#8a4413;border:1px dashed #d9822b}
+/* tablas */
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:var(--f-mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.best td{background:#fdf2e7}
+.scroll{overflow-x:auto}
+/* modelo */
+.flow{display:grid;grid-template-columns:1.1fr auto 1fr auto .9fr;gap:12px;align-items:stretch;margin-top:8px}
+.flow .box{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel)}
+.flow .arrow{align-self:center;font-family:var(--f-mono);color:var(--accent);font-size:1.3rem}
+.flow ul{margin:6px 0 0;padding-left:18px;font-size:.9rem;color:var(--muted)}
+.split{display:flex;height:36px;border-radius:8px;overflow:hidden;margin-top:14px;font-family:var(--f-mono);font-size:.78rem}
+.split span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}
+/* tablero */
+.dash{background:var(--mist);border-block:1px solid var(--line)}
+.dash-bar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:20;box-shadow:0 12px 30px -20px rgba(31,61,51,.35)}
+.dash-bar .ctl{display:flex;flex-direction:column;gap:6px}
+.dash-bar input[type=date]{font:500 16px var(--f-mono);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg2);min-height:44px}
+.dash-bar input[type=range]{width:min(320px,46vw);accent-color:var(--ink);min-height:44px}
+.hourlab{font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:-.02em}
+.btn{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:.8rem;padding:10px 12px;border-radius:8px;background:var(--ink);color:var(--lime);min-height:20px}
+.btn.ghost{background:var(--panel2);color:var(--fg);border:1px solid var(--line)}
+.btn:focus-visible{outline:2px solid var(--fg)}
+.sel{font:500 15px var(--f-body);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg2);min-height:44px;max-width:100%}
+.keychips{display:flex;flex-wrap:wrap;gap:10px 18px;margin:16px 0 0;font-size:.86rem;color:var(--muted);align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.kpi.pred{border-style:dashed;border-color:#e3b58b;background:#fffaf4}
+.kpi.his{background:#f7faf2}
+.kpi .k{font-size:.8rem;color:var(--muted);line-height:1.25;min-height:2.4em}
+.kpi .v{font-family:var(--f-display);font-weight:800;font-size:1.9rem;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .v small{font-family:var(--f-mono);font-size:.72rem;font-weight:400;color:var(--muted);margin-left:4px;letter-spacing:0}
+.kpi .prev{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.dgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:16px}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span4{grid-column:span 4}.span7{grid-column:span 7}.span5{grid-column:span 5}.span6{grid-column:span 6}
+.dgrid>.fig{margin:0}
+.rec{border-radius:14px;padding:18px;border:1px solid var(--line);background:var(--panel)}
+.rec .lvl{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.rec .lvl i{width:16px;height:16px;border-radius:50%;flex:none}
+.rec ul{margin:10px 0 0;padding-left:18px}
+.rec li+li{margin-top:6px}
+.rec .why{margin-top:12px;font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini div{background:var(--panel2);border-radius:10px;padding:10px}
+.mini b{display:block;font-family:var(--f-display);font-size:1.3rem}
+.mini span{font-size:.76rem;color:var(--muted)}
+.concl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}
+.concl p{padding:16px 0;border-top:1px solid var(--line)}
+.concl p b{font-family:var(--f-display);font-weight:600}
+.limits{margin-top:26px}
+.limits li{margin:8px 0}
+.refs{margin:0;padding:0}
+.refs li{list-style:none;padding:14px 0 14px 2.2em;text-indent:-2.2em;border-top:1px solid var(--line);font-size:.95rem;overflow-wrap:anywhere}
+.repo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:30px;padding:20px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.repo code{font-family:var(--f-mono);font-size:.86rem;overflow-wrap:anywhere}
+.member{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.member .av{width:60px;height:60px;border-radius:50%;background:var(--mist);display:grid;place-items:center;font-family:var(--f-display);font-weight:600;font-size:1.25rem;color:var(--ink);margin-bottom:6px}
+.member h3{font-size:1.3rem;line-height:1.15;color:var(--ink)}
+.member p{color:var(--muted)}
+.member .done{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+footer{padding-block:40px;color:var(--faint);font-size:.82rem}
+.err{padding:30px;margin:30px auto;max-width:640px;background:#fff3f3;border:1px solid #e7b9bd;border-radius:12px}
+@media (max-width:980px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .span8,.span4,.span7,.span5,.span6{grid-column:span 12}
+  .pipe{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg);justify-self:center}
+}
+@media (max-width:760px){
+  .dock{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .hero .wrap,.grid2,.grid3,.concl,.obj,.rules{grid-template-columns:minmax(0,1fr)}
+  .pipe{grid-template-columns:minmax(0,1fr)}
+  .meta-grid{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slide-head{grid-template-columns:1fr}.slide-head .idx{grid-row:auto;padding:0}.slide-head .lede{grid-column:1}
+  .takeaway{grid-template-columns:1fr;gap:4px}
+  .dash-bar{position:static}
+  .dock .count{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="tip" id="tip" role="status"></div>
+
+<!-- ===================== PORTADA ===================== -->
+<section class="slide hero" id="portada" data-name="Portada">
+  <div class="wrap">
+    <div>
+      <div class="inst"><b>Universidad de Guadalajara</b>
+        <span class="eyebrow">Centro Universitario de Ciencias Exactas e Ingenierías · Depto. de Ciencias Computacionales</span></div>
+      <h1>Diez años de aire en Tlaquepaque y <em>las próximas tres horas</em></h1>
+      <p class="sub">Sprint 3 · Análisis histórico 2015–2024 de la estación TLA y modelo que predice el PM₁₀ a +1, +2 y +3 horas. Índice AIRE Y SALUD (NOM-172-SEMARNAT-2023).</p>
+      <div class="meta-grid">
+        <div><span class="eyebrow">Materia</span><span>Análisis y Visualización de la Información · 26B</span></div>
+        <div><span class="eyebrow">Profesora</span><span>MC. Nayeli Areli Pérez Padilla</span></div>
+        <div><span class="eyebrow">Equipo 4 · Pollos Asados El ING</span>
+          <ul class="team">
+            <li><span>Eduardo Yoab Venegas García <span class="pill">líder</span></span><span class="code">219883345</span></li>
+            <li><span>Jonathan Emmanuel Alcantar López</span><span class="code">220533188</span></li>
+            <li><span>Ana Yoseline Acosta Arreola</span><span class="code">218682273</span></li>
+          </ul></div>
+        <div><span class="eyebrow">Carrera · Entrega</span><span>Ingeniería Informática<br>Guadalajara, Jal. · 30 de noviembre de 2026</span></div>
+      </div>
+    </div>
+    <aside class="readout" aria-label="Ejemplo de pronóstico">
+      <span class="eyebrow">Lo que el modelo anticipó · 3 y 4 de diciembre de 2024</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px">
+        <div class="seg" id="heroH" role="group" aria-label="Horizonte"><button data-v="1" aria-pressed="true">+1 h</button><button data-v="2" aria-pressed="false">+2 h</button><button data-v="3" aria-pressed="false">+3 h</button></div>
+        <div><span class="big num" id="heroVal">0.74</span><span class="unit">R² en 2024</span></div>
+      </div>
+      <div class="plot" id="pHero"></div>
+      <p class="note" id="heroNote"></p>
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== PREGUNTAS ===================== -->
+<section class="slide" id="pregunta" data-name="Preguntas"><div class="wrap">
+  <div class="slide-head"><span class="idx">02</span><h2>Dos preguntas para cerrar el proyecto</h2>
+    <p class="lede">En el Sprint 1 vimos un mes y en el Sprint 2 dos años. Ahora miramos diez años para entender el pasado y usamos ese pasado para anticipar las próximas horas.</p></div>
+  <p class="q">¿Qué patrones históricos presenta la estación y qué información sirve para estimar su comportamiento futuro?</p>
+  <p class="q">¿Puede un modelo anticipar el PM₁₀ y cómo se comunica esa predicción?</p>
+  <ol class="obj">
+    <li>Unificar 10 años (2015–2024) de la estación TLA con las reglas de limpieza de los Sprints 1 y 2.</li>
+    <li>Medir qué datos existen, cuáles faltan y qué comparaciones se pueden sostener.</li>
+    <li>Identificar tendencia, estacionalidad, meses críticos, años atípicos y episodios.</li>
+    <li>Revisar cambios en las categorías del índice y la relación con la meteorología.</li>
+    <li>Elegir un contaminante y un modelo, y justificar la elección frente a otras alternativas.</li>
+    <li>Predecir a +1, +2 y +3 horas y evaluar con MAE, RMSE y R².</li>
+    <li>Mostrar aciertos, sobreestimaciones, subestimaciones y fallas ante cambios bruscos.</li>
+    <li>Integrar todo en un tablero que separe lo observado, lo histórico y lo predicho.</li>
+  </ol>
+</div></section>
+
+<!-- ===================== DATOS ===================== -->
+<section class="slide" id="datos" data-name="Datos"><div class="wrap">
+  <div class="slide-head"><span class="idx">03</span><h2>Datos y reglas: un mes sin datos no es un mes limpio</h2>
+    <p class="lede">87,672 horas de diez archivos anuales de SEMADET. Cinco scripts que se ejecutan en orden. Ningún dato se rellena ni se borra.</p></div>
+  <div class="pipe">
+    <div class="step"><span class="file">01_preparacion.py</span><h3>Extraer y revisar</h3><ul><li>Filtra TLA de 10 archivos</li><li>Malla horaria completa</li><li>Marca 1,887 atípicos</li></ul></div>
+    <div class="step"><span class="file">pipeline_aire.py</span><h3>Índice NOM-172</h3><ul><li>El mismo del Sprint 2</li><li>PM diario con ≥ 18 h</li><li>O₃ diario = máximo</li></ul></div>
+    <div class="step"><span class="file">02_historico.py</span><h3>Diez años</h3><ul><li>Cobertura y validez</li><li>Tendencia y estacionalidad</li><li>Eventos y meteorología</li></ul></div>
+    <div class="step"><span class="file">03_modelo.py</span><h3>Predecir</h3><ul><li>+1, +2 y +3 horas</li><li>Valida en 2023</li><li>Prueba en 2024</li></ul></div>
+    <div class="step"><span class="file">04_exportar_tablero.py</span><h3>Comunicar</h3><ul><li>Datos del tablero</li><li>Esta página</li></ul></div>
+  </div>
+  <div class="rules">
+    <div class="rule"><b>Regla del 75 %</b><span>Un día vale con al menos 18 horas (NOM-172, 5.2.5.4) y un mes, si al menos 75 % de sus días vale. Todo resumen mensual, anual u horario usa sólo meses válidos.</span></div>
+    <div class="rule"><b>Mismo pipeline</b><span>2023 y 2024 reproducen exactamente las cifras del Sprint 2: 0 diferencias en 731 días.</span></div>
+    <div class="rule"><b>Atípicos marcados</b><span>Picos aislados, rachas constantes y PM₂.₅ &gt; PM₁₀ se marcan; ninguno se elimina.</span></div>
+    <div class="rule new"><b>Año representativo</b><span>Nuevo: al menos 8 meses válidos con 3 de secas y 3 de lluvias. Cumplen 2015, 2017, 2018, 2023 y 2024.</span></div>
+    <div class="rule new"><b>Humedad atorada</b><span>Nuevo: desde agosto de 2023 el sensor marca casi siempre 36–40 %. Esos meses se excluyen.</span></div>
+    <div class="rule new"><b>Lluvia no plausible</b><span>Se excluyen 2017 (0 mm en todo el año) y 2023 (36 mm), como en el Sprint 2.</span></div>
+  </div>
+  <figure class="fig" id="fCov" style="margin-top:22px"><header><div class="t"><span class="tag">DISPONIBILIDAD</span><h3>¿De qué años y meses tenemos datos?</h3><p class="sub">% de días con indicador diario válido · recuadro = mes válido (≥ 75 %)</p></div>
+    <div class="seg" id="covSeg" role="group" aria-label="Contaminante"><button data-v="PM10" aria-pressed="true">PM₁₀</button><button data-v="O3" aria-pressed="false">O₃</button><button data-v="PM2.5" aria-pressed="false">PM₂.₅</button></div></header>
+    <div class="legend" id="lgCov"></div><div class="plot wide" id="pCov"></div>
+    <p class="takeaway">PM₁₀ es el único contaminante con meses válidos en 9 de los 10 años (75 de 120). En 2020 no hay ni un dato de PM₁₀; PM₂.₅ sólo tiene 28 meses válidos. Por eso el análisis de tendencias y el modelo se hacen con PM₁₀.</p></figure>
+</div></section>
+
+<!-- ===================== HISTÓRICO ===================== -->
+<section class="slide" id="historico" data-name="Histórico"><div class="wrap">
+  <div class="slide-head"><span class="idx">04</span><h2>Diez años: la temporada pesa más que el año</h2>
+    <p class="lede">Cada gráfica responde una pregunta del análisis histórico. Pasa el cursor sobre cualquier marca para ver el dato exacto.</p></div>
+
+  <figure class="fig" id="fHeat"><header><div class="t"><span class="tag">MESES Y AÑOS</span><h3>¿Qué meses y años fueron críticos?</h3><p class="sub" id="sHeat"></p></div>
+    <div class="seg" id="heatSeg" role="group" aria-label="Métrica"><button data-v="media" aria-pressed="true">Concentración</button><button data-v="pct" aria-pressed="false">% días Mala o peor</button><button data-v="anom" aria-pressed="false">Anomalía</button></div></header>
+    <div class="legend" id="lgHeat"></div><div class="plot wide" id="pHeat"></div>
+    <p class="takeaway">Diciembre y enero son los meses críticos: promedian 60 y 62 µg/m³ y casi la mitad de sus días cae en Mala o peor. Agosto y septiembre promedian 29 µg/m³ y ningún día Mala. La primera mitad de 2023 es el tramo más contaminado de la década.</p></figure>
+
+  <figure class="fig" id="fTrend"><header><div class="t"><span class="tag">TENDENCIA</span><h3>¿Mejora o empeora el aire con los años?</h3><p class="sub">Anomalía = media del mes menos el promedio de ese mes en los 10 años. Así un año con sólo meses secos no parece peor de lo que fue.</p></div></header>
+    <div class="legend" id="lgTrend"></div><div class="plot wide" id="pTrend"></div>
+    <p class="takeaway" id="tkTrend"></p></figure>
+
+  <div class="grid2" style="margin-top:22px">
+    <figure class="fig" id="fSeason" style="margin:0"><header><div class="t"><span class="tag">ESTACIONALIDAD</span><h3>¿Cómo se comporta un año típico?</h3><p class="sub">Media de cada mes válido (puntos) y promedio de 10 años (barra). Elige un año para resaltarlo.</p></div></header>
+      <div class="seg tiny" id="seasonSeg" role="group" aria-label="Año resaltado" style="margin-top:12px"></div>
+      <div class="legend" id="lgSeason"></div><div class="plot" id="pSeason"></div></figure>
+    <figure class="fig" id="fHour" style="margin:0"><header><div class="t"><span class="tag">HORAS Y DÍAS</span><h3>¿A qué horas y qué días sube el PM₁₀?</h3><p class="sub">Mediana horaria de 10 años por temporada y promedio por día de la semana (sólo meses válidos)</p></div></header>
+      <div class="legend" id="lgHour"></div><div class="plot" id="pHour"></div><div class="plot" id="pWeek" style="margin-top:10px"></div></figure>
+  </div>
+
+  <figure class="fig" id="fDaily" style="margin-top:22px"><header><div class="t"><span class="tag">AÑOS Y EVENTOS ATÍPICOS</span><h3>¿Qué días y años se salen de lo normal?</h3><p class="sub" id="sDaily">PM₁₀ promedio diario · gris = mes sin cobertura suficiente</p></div>
+    <div class="seg tiny" id="dailySeg" role="group" aria-label="Año"></div></header>
+    <div class="legend" id="lgDaily"></div><div class="plot wide" id="pDaily"></div></figure>
+
+  <figure class="fig" id="fFiestas"><header><div class="t"><span class="tag">FIESTAS DECEMBRINAS</span><h3>Navidad y Año Nuevo: los picos más altos de la década</h3><p class="sub">Máximo horario de la madrugada (0–6 h) contra las demás madrugadas de diciembre y enero del mismo invierno</p></div></header>
+    <div class="legend" id="lgFiestas"></div><div class="plot wide" id="pFiestas"></div>
+    <p class="takeaway">En 6 de los 6 inviernos con dato del 25 de diciembre y en 8 de 8 con dato del 1 de enero, el pico de la madrugada superó la mediana de las demás noches; llegó a 594 µg/m³ en Navidad de 2018 y a 517–518 en Año Nuevo de 2019 y 2023. Coincide con pirotecnia y fogatas, aunque los datos no prueban la causa.</p></figure>
+
+  <div class="grid2" style="margin-top:22px">
+    <figure class="fig" id="fCat" style="margin:0"><header><div class="t"><span class="tag">CATEGORÍAS</span><h3>¿Cambió la proporción de días buenos y malos?</h3><p class="sub">Categoría diaria según PM₁₀, sólo días de meses válidos · tono tenue = año no representativo</p></div></header>
+      <div class="legend" id="lgCat"></div><div class="plot" id="pCat"></div>
+      <p class="takeaway">Entre los años representativos, 2023 es el peor (37 % de días Buena y 40 % Mala o peor) y 2018 y 2024 los mejores (75 % y 70 % Buena; 7 % y 9 % Mala). 2022 parece muy malo, pero sólo tiene meses secos.</p></figure>
+    <figure class="fig" id="fMet" style="margin:0"><header><div class="t"><span class="tag">METEOROLOGÍA</span><h3>¿Qué acompaña a los días con más PM₁₀?</h3><p class="sub">Correlación de Spearman con días de meses válidos. Describe asociación, no causa.</p></div>
+      <div class="seg tiny" id="metSeg" role="group" aria-label="Temporada"><button data-v="todo el año" aria-pressed="true">Todo el año</button><button data-v="temporada seca" aria-pressed="false">Secas</button><button data-v="lluvias" aria-pressed="false">Lluvias</button></div></header>
+      <div class="legend" id="lgMet"></div><div class="plot" id="pMet"></div><div class="plot" id="pWind" style="margin-top:8px"></div>
+      <p class="takeaway">El PM₁₀ sube con el NO₂ (ρ = +0.60), una señal del tráfico, y baja con el viento: los días con menos de 1.5 m/s tienen mediana de 59 µg/m³ y los de más de 4 m/s, 33. La humedad y la lluvia parecen fuertes todo el año (ρ ≈ −0.46), pero dentro de cada temporada su efecto es menor.</p></figure>
+  </div>
+
+  <figure class="fig" id="fO3" style="margin-top:22px"><header><div class="t"><span class="tag">CALIDAD DEL DATO</span><h3>El O₃ cambia de golpe en 2017: no se puede sostener una tendencia de 10 años</h3><p class="sub">Promedio mensual del máximo horario diario de O₃ (meses válidos)</p></div></header>
+    <div class="legend" id="lgO3"></div><div class="plot wide" id="pO3"></div>
+    <p class="takeaway lim">El 19 de mayo de 2017 el promedio del máximo diario de O₃ pasa de 40 a 67 ppb y se queda ahí. Es compatible con un cambio o recalibración del equipo. Desde 2018 la pendiente es de −1.6 ppb por año, pero no es significativa (p = 0.07).</p></figure>
+</div></section>
+
+<!-- ===================== MODELO ===================== -->
+<section class="slide" id="modelo" data-name="Modelo"><div class="wrap">
+  <div class="slide-head"><span class="idx">05</span><h2>El modelo: gradient boosting, un modelo por horizonte</h2>
+    <p class="lede">Elegimos PM₁₀ porque es el único contaminante con datos en 9 de 10 años. El modelo aprende de 2015–2022, se ajusta con 2023 y se califica una sola vez con 2024, un año que nunca vio.</p></div>
+  <div class="flow">
+    <div class="box"><span class="eyebrow">Entradas en la hora t</span><h3>Sólo lo que ya se sabe</h3>
+      <ul><li>PM₁₀ de las últimas 24 h y de hace una semana</li><li>Medias móviles y cambios recientes</li><li>Viento, lluvia y O₃</li><li>Hora, día y época del año del objetivo</li></ul></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box" style="border-color:#e3b58b;background:#fffaf4"><span class="eyebrow">Modelo</span><h3>HistGradientBoosting ×3</h3>
+      <ul><li>Un modelo para +1, otro para +2 y otro para +3 h</li><li>Cientos de árboles pequeños que corrigen el error del anterior</li><li>Acepta huecos en las entradas sin rellenarlos</li></ul></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><span class="eyebrow">Salida</span><h3>PM₁₀ en t+1, t+2 y t+3</h3>
+      <ul><li>Valor predicho</li><li>Intervalo del 80 %</li><li>Alerta si pasa de 60 µg/m³</li></ul></div>
+  </div>
+  <div class="split" aria-label="Partición temporal">
+    <span style="flex:8;background:var(--hist)">Entrenamiento 2015–2022</span><span style="flex:1;background:var(--accent)">Valid. 2023</span><span style="flex:1;background:var(--pred)">Prueba 2024</span>
+  </div>
+  <p class="sub" style="color:var(--muted);font-size:.88rem;margin-top:8px">Para la prueba, el modelo final se reentrena con 2015–2023 (unas 50,000 horas con objetivo) y se evalúa en las 7,480–7,556 horas de 2024 con dato observado.</p>
+  <div class="card" style="margin-top:22px"><h3 style="margin-bottom:10px">¿Por qué este modelo y no otro?</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Alternativa</th><th>A favor</th><th>En contra para este caso</th><th>Decisión</th></tr></thead>
+      <tbody>
+        <tr><td><b>Persistencia</b></td><td>Simple: repite la última hora.</td><td>No anticipa subidas ni bajadas.</td><td>Línea base</td></tr>
+        <tr><td><b>Regresión lineal (Ridge)</b></td><td>Rápida e interpretable.</td><td>Sólo relaciones lineales; necesita rellenar huecos de las entradas.</td><td>Modelo de comparación</td></tr>
+        <tr><td><b>ARIMA / SARIMA</b></td><td>Clásico en series de tiempo.</td><td>Exige una serie continua: habría que interpolar 2020 y otros huecos, lo que viola nuestra regla.</td><td>Descartado</td></tr>
+        <tr><td><b>Redes LSTM</b></td><td>Capturan secuencias largas.</td><td>Necesitan secuencias completas y más datos; difíciles de explicar en un tablero.</td><td>Descartado</td></tr>
+        <tr class="best"><td><b>Gradient boosting (HistGradientBoosting)</b></td><td>Relaciones no lineales (hora × temporada), acepta huecos, rápido, explicable con importancia de variables.</td><td>Tiende a suavizar los picos extremos.</td><td><b>Modelo principal</b></td></tr>
+      </tbody></table></div></div>
+</div></section>
+
+<!-- ===================== RESULTADOS ===================== -->
+<section class="slide" id="resultados" data-name="Resultados"><div class="wrap">
+  <div class="slide-head"><span class="idx">06</span><h2>Resultados: confiable a 1 hora, orientativo a 3</h2>
+    <p class="lede">Métricas en 2024 (prueba), sobre las mismas horas para los tres modelos.</p></div>
+  <div class="grid2">
+    <div class="card"><div class="scroll"><table id="tMet"></table></div>
+      <p style="margin-top:12px;font-size:.86rem;color:var(--muted)">MAE y RMSE en µg/m³. R² = proporción de la variación horaria que explica el modelo. Validación 2023: R² de 0.82, 0.64 y 0.56.</p></div>
+    <figure class="fig" id="fMet3" style="margin:0"><header><div class="t"><span class="tag">COMPARACIÓN</span><h3 id="hMet3">MAE por horizonte</h3></div>
+      <div class="seg tiny" id="met3Seg" role="group" aria-label="Métrica"><button data-v="MAE" aria-pressed="true">MAE</button><button data-v="RMSE" aria-pressed="false">RMSE</button><button data-v="R2" aria-pressed="false">R²</button></div></header>
+      <div class="legend" id="lgMet3"></div><div class="plot" id="pMet3"></div></figure>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card"><span class="eyebrow">+1 hora</span><h3 style="margin:6px 0 8px">Confiable</h3><p>Error típico de ±10 µg/m³. Explica 74 % de la variación. Detecta 73 % de las horas que pasan de 60 µg/m³, con 23 % de falsas alarmas.</p></div>
+    <div class="card"><span class="eyebrow">+2 horas</span><h3 style="margin:6px 0 8px">Útil con cautela</h3><p>Error típico de ±14 µg/m³ y R² de 0.56. Supera a la persistencia por 20 % en RMSE.</p></div>
+    <div class="card"><span class="eyebrow">+3 horas</span><h3 style="margin:6px 0 8px">Orientativo</h3><p>Error típico de ±15 µg/m³ y R² de 0.49. Aquí la ventaja es mayor: la persistencia ya casi no explica nada (R² 0.04).</p></div>
+  </div>
+  <p class="takeaway lim" style="margin-top:22px">El intervalo del 80 % calculado con 2023 cubrió sólo 67–72 % de las horas de 2024: es más angosto de lo que debería. Y el modelo subestima los episodios fuertes: con PM₁₀ mayor de 132 µg/m³ se queda corto por 34 µg/m³ a +1 h y por 63 a +3 h.</p>
+</div></section>
+
+<!-- ===================== PREDICCIÓN ===================== -->
+<section class="slide" id="prediccion" data-name="Predicción"><div class="wrap">
+  <div class="slide-head"><span class="idx">07</span><h2>Observado contra predicho: dónde acierta y dónde falla</h2>
+    <p class="lede">Las predicciones de 2024 hora por hora. Elige el mes y los horizontes; la franja es el intervalo del 80 %.</p></div>
+  <figure class="fig" id="fPred"><header><div class="t"><span class="tag">SERIE 2024</span><h3 id="hPred">Diciembre de 2024</h3><p class="sub" id="sPred"></p></div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+      <div class="seg tiny" id="predMes" role="group" aria-label="Mes"></div>
+      <div class="seg tiny" id="predH" role="group" aria-label="Horizontes"><button data-v="1" aria-pressed="true">+1 h</button><button data-v="2" aria-pressed="false">+2 h</button><button data-v="3" aria-pressed="false">+3 h</button></div></div></header>
+    <div class="legend" id="lgPred"></div><div class="plot wide" id="pPred"></div>
+    <p class="takeaway">El modelo sigue bien el ciclo diario y anticipa la subida de la mañana. Ante un salto brusco llega tarde: a +3 h la línea predicha va casi tres horas detrás del pico y se queda por debajo.</p></figure>
+  <div class="grid2" style="margin-top:22px">
+    <figure class="fig" id="fSc" style="margin:0"><header><div class="t"><span class="tag">ACIERTOS</span><h3>Observado contra predicho</h3><p class="sub">Cada punto es una hora de 2024 · diagonal = acierto perfecto</p></div>
+      <div class="seg tiny" id="scH" role="group" aria-label="Horizonte"><button data-v="1" aria-pressed="true">+1 h</button><button data-v="2" aria-pressed="false">+2 h</button><button data-v="3" aria-pressed="false">+3 h</button></div></header>
+      <div class="legend" id="lgSc"></div><div class="plot" id="pSc"></div></figure>
+    <figure class="fig" id="fBias" style="margin:0"><header><div class="t"><span class="tag">SOBRE Y SUBESTIMACIÓN</span><h3>Exagera lo limpio y se queda corto en lo sucio</h3><p class="sub">Sesgo medio (predicho − observado) según el nivel observado</p></div></header>
+      <div class="legend" id="lgBias"></div><div class="plot" id="pBias"></div></figure>
+  </div>
+  <div class="grid2" style="margin-top:22px">
+    <figure class="fig" id="fChg" style="margin:0"><header><div class="t"><span class="tag">CAMBIOS IMPORTANTES</span><h3>En los saltos bruscos el error se triplica, pero la persistencia falla más</h3><p class="sub">MAE según cuánto cambió el PM₁₀ real entre la hora de origen y la objetivo</p></div></header>
+      <div class="legend" id="lgChg"></div><div class="plot" id="pChg"></div></figure>
+    <figure class="fig" id="fErrH" style="margin:0"><header><div class="t"><span class="tag">ERROR POR HORA</span><h3>Las horas difíciles: 10–11 h y 19–21 h</h3><p class="sub">MAE por hora objetivo en 2024</p></div></header>
+      <div class="legend" id="lgErrH"></div><div class="plot" id="pErrH"></div></figure>
+  </div>
+</div></section>
+
+<!-- ===================== TABLERO ===================== -->
+<section class="slide dash" id="tablero" data-name="Tablero"><div class="wrap">
+  <div class="slide-head"><span class="idx">08</span><h2>Tablero de calidad del aire · Pollos Asados El ING</h2>
+    <p class="lede">Elige un día y una hora de 2024. El tablero muestra lo que se medía en ese momento, lo normal para esa hora según 10 años y lo que el modelo anticipaba para las siguientes tres horas.</p></div>
+  <div class="dash-bar">
+    <div class="ctl"><span class="eyebrow">Día</span><input type="date" id="dDate" min="2024-01-01" max="2024-12-31" value="2024-12-31" aria-label="Día de consulta"></div>
+    <div class="ctl"><span class="eyebrow">Hora de consulta</span><div style="display:flex;align-items:center;gap:10px"><button class="btn ghost" id="dPrev" aria-label="Hora anterior">◀</button><input type="range" id="dHour" min="0" max="23" value="20" aria-label="Hora"><button class="btn ghost" id="dNext" aria-label="Hora siguiente">▶</button><span class="hourlab num" id="dHourLab">20:00</span></div></div>
+    <div class="ctl"><label class="eyebrow" for="presets">Casos para probar</label><select id="presets" class="sel"></select></div>
+  </div>
+  <div class="keychips"><span class="badge obs">Observado</span> dato medido por la estación <span class="badge his">Histórico</span> referencia de 2015–2024 <span class="badge pre">Predicho</span> salida del modelo, todavía no medida</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="dgrid">
+    <figure class="fig span8"><header><div class="t"><span class="tag">AHORA Y LAS PRÓXIMAS 3 HORAS</span><h3 id="nowTitle"></h3><p class="sub">24 horas observadas, la franja de lo normal para ese mes y hora, y el pronóstico</p></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--muted);cursor:pointer;min-height:44px"><input type="checkbox" id="dFut" style="width:18px;height:18px;accent-color:var(--ink)"> Mostrar lo que pasó después (validar)</label></header>
+      <div class="legend" id="lgNow"></div><div class="plot" id="pNow"></div></figure>
+    <div class="span4" style="display:flex;flex-direction:column;gap:16px">
+      <div class="rec" id="rec"></div>
+    </div>
+    <figure class="fig span6"><header><div class="t"><span class="tag">HISTÓRICO DEL MES</span><h3 id="mTitle"></h3><p class="sub">Media mensual de PM₁₀ en cada año con cobertura suficiente</p></div></header>
+      <div class="legend" id="lgMon"></div><div class="plot" id="pMon"></div></figure>
+    <figure class="fig span6"><header><div class="t"><span class="tag">HORAS DE RIESGO DEL MES</span><h3 id="rTitle"></h3><p class="sub">Mediana de 10 años por hora y el día elegido</p></div></header>
+      <div class="legend" id="lgRisk"></div><div class="plot" id="pRisk"></div><p id="riskTxt" style="margin-top:10px;font-size:.92rem"></p></figure>
+    <figure class="fig span12"><header><div class="t"><span class="tag">DESEMPEÑO DEL MODELO EN ESTE MES</span><h3 id="perfTitle"></h3><p class="sub">Qué tanto confiar en el pronóstico de este mes, según su error real en 2024</p></div></header>
+      <div class="mini" id="perf"></div><p class="sub" id="perfNote" style="margin-top:10px;color:var(--muted);font-size:.86rem"></p></figure>
+  </div>
+</div></section>
+
+<!-- ===================== CONCLUSIONES ===================== -->
+<section class="slide" id="conclusiones" data-name="Conclusiones"><div class="wrap">
+  <div class="slide-head"><span class="idx">09</span><h2>Conclusiones y limitaciones</h2></div>
+  <div class="concl">
+    <p><b>No hay tendencia de 10 años demostrable.</b> La pendiente de PM₁₀ es de +0.57 µg/m³ por año y no es significativa (p = 0.38). Lo que cambia es el año: 2023 estuvo 12 µg/m³ arriba de lo normal y 2024, 5 abajo.</p>
+    <p><b>La temporada manda.</b> Noviembre a mayo, y sobre todo diciembre-enero, concentran los días Mala. La mañana (7–10 h) es la hora crítica en secas.</p>
+    <p><b>Las fiestas son el evento más extremo.</b> Las madrugadas de Navidad y Año Nuevo tienen los picos horarios más altos de la década, hasta 594 µg/m³.</p>
+    <p><b>Predecir a 1 hora funciona.</b> R² de 0.74 y error típico de 10 µg/m³ en un año que el modelo no conocía. A 3 horas sirve como aviso temprano (R² 0.49), no como dato exacto.</p>
+    <p><b>El modelo suaviza.</b> Exagera las horas limpias y se queda corto en los picos; en los saltos bruscos llega tarde. Por eso el tablero muestra el intervalo y no sólo un número.</p>
+    <p><b>Para Pollos Asados El ING.</b> Vigilar de noviembre a febrero; en diciembre-enero las horas más limpias son de 15 a 18 h y las más cargadas de 7 a 10 h y de 20 a 23 h. Preparar operación especial del 24 de diciembre al 1 de enero y usar el pronóstico de +1 h para mover terraza y entregas.</p>
+  </div>
+  <div class="card limits"><h3>Limitaciones</h3><ul>
+    <li>Sólo 5 de 10 años son representativos para PM₁₀; 2020 no tiene ningún dato. Las comparaciones entre años usan anomalías mensuales para no confundir huecos con cambios.</li>
+    <li>PM₂.₅, el contaminante que más define la categoría según el Sprint 2, sólo tiene 28 meses válidos: no se pudo modelar.</li>
+    <li>El O₃ cambia de nivel en mayo de 2017; la humedad está atorada desde agosto de 2023; la lluvia de 2017 y 2023 no es plausible; no hay temperatura en 2021 ni 2024.</li>
+    <li>El modelo usa datos ya validados del archivo histórico. En tiempo real los datos llegan sin validar y con huecos, así que el error sería mayor.</li>
+    <li>La categoría diaria (promedio de 24 h con al menos 18 horas, NOM-172 numeral 5.2.5.4) es el resumen diario que usamos desde el Sprint 1; la NOM-172 comunica el índice cada hora con el promedio ponderado de 12 horas.</li>
+    <li>El umbral de alerta de 60 µg/m³ por hora es un criterio del equipo, no una categoría oficial.</li>
+    <li>Las asociaciones con meteorología, tráfico y fiestas son descriptivas; no demuestran causas.</li>
+  </ul></div>
+</div></section>
+
+<!-- ===================== REFERENCIAS ===================== -->
+<section class="slide" id="referencias" data-name="Referencias"><div class="wrap">
+  <div class="slide-head"><span class="idx">10</span><h2>Referencias</h2></div>
+  <ul class="refs">
+    <li>Equipo 4. (2026). <i>Análisis histórico y predicción de la calidad del aire en Tlaquepaque 2015-2024</i> [Repositorio de código, Sprint 3]. GitHub. https://github.com/JonaHyperFC/Analisis-Historico-Prediccion-Calidad-Aire-Tlaquepaque</li>
+    <li>Alcantar López, J. E., Acosta Arreola, A. Y., y Venegas García, E. Y. (2026). <i>Análisis de calidad del aire anual 2023-2024 Tlaquepaque</i> [Repositorio de código, Sprint 2]. GitHub. https://github.com/JonaHyperFC/Analisis-Calidad-Aire-Anual-2023-2024-Tlaquepaque</li>
+    <li>Equipo 4. (2026). <i>Calidad del aire Tlaquepaque marzo 2024</i> [Repositorio de código, Sprint 1]. GitHub. https://github.com/Yapower/calidad-aire-tlaquepaque-marzo-2024</li>
+    <li>Hirsch, R. M., Slack, J. R., y Smith, R. A. (1982). Techniques of trend analysis for monthly water quality data. <i>Water Resources Research, 18</i>(1), 107–121.</li>
+    <li>Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., y Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. <i>Advances in Neural Information Processing Systems, 30</i>.</li>
+    <li>Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. <i>Journal of Machine Learning Research, 12</i>, 2825–2830.</li>
+    <li>Secretaría de Medio Ambiente y Desarrollo Territorial. (s.f.). <i>Datos históricos de calidad del aire</i> [Conjunto de datos]. Gobierno del Estado de Jalisco. https://aire.jalisco.gob.mx/Dhistoricos</li>
+    <li>Secretaría de Medio Ambiente y Recursos Naturales. (2024, 25 de enero). <i>Norma Oficial Mexicana NOM-172-SEMARNAT-2023, Lineamientos para la obtención y comunicación del índice de calidad del aire y riesgos a la salud</i>. Diario Oficial de la Federación.</li>
+    <li>Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. <i>Journal of the American Statistical Association, 63</i>(324), 1379–1389.</li>
+  </ul>
+  <div class="repo"><div><span class="eyebrow">Código y evidencia técnica</span><br><code id="repoUrl">https://github.com/JonaHyperFC/Analisis-Historico-Prediccion-Calidad-Aire-Tlaquepaque</code></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="https://github.com/JonaHyperFC/Analisis-Historico-Prediccion-Calidad-Aire-Tlaquepaque" target="_blank" rel="noopener">Abrir repositorio</a><button class="btn ghost" id="copyRepo">Copiar enlace</button></div></div>
+</div></section>
+
+<footer class="wrap">Equipo 4 · Análisis y Visualización de la Información 26B · CUCEI, Universidad de Guadalajara · Datos: SEMADET, estación TLA, 2015–2024.</footer>
+
+<nav class="dock" aria-label="Navegación de diapositivas">
+  <button id="prev" aria-label="Diapositiva anterior">←</button>
+  <span class="count num" id="count">1 / 10</span>
+  <button id="next" aria-label="Diapositiva siguiente">→</button>
+  <button class="present" id="present">Presentar</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<!--DATOS-->
+<script>
+(async()=>{
+let D;
+try{D=window.__DATOS__||await fetch('datos_tablero.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
+catch(e){document.body.insertAdjacentHTML('afterbegin','<div class="err"><b>No se pudieron cargar los datos.</b> Abre esta página desde un servidor (por ejemplo <code>python -m http.server</code>) o usa <code>tablero_sin_servidor.html</code>.</div>');return}
+
+/* ---------- constantes ---------- */
+const YRS=D.anios, MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const CATS=['Buena','Aceptable','Mala','Muy mala','Extremadamente mala'], CATV=['--good','--ok','--bad','--vbad','--xbad'];
+const TH=[45,60,132,213], UMB=D.modelo.umbral;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const catColor=k=>css(CATV[k]);
+const catOf=v=>{if(v==null)return null;const i=TH.findIndex(t=>v<=t);return i<0?4:i};
+const fmt=(v,d=0)=>v==null||isNaN(v)?'—':(+v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const HC=h=>css('--h'+h);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, DUR=reduce?0:650;
+const S24=D.serie2024, N24=S24.obs.length, T0=Date.UTC(2024,0,1);
+const tOf=i=>new Date(T0+i*36e5);
+const idxOf=(y,m,d,h)=>Math.round((Date.UTC(y,m-1,d,h)-T0)/36e5);
+const fH=d3.utcFormat('%H:%M'), fD=dt=>`${dt.getUTCDate()} ${MES[dt.getUTCMonth()].toLowerCase()} ${dt.getUTCFullYear()}`;
+const predOK=(H,i)=>i-H>=0&&S24.obs[i-H]!=null;          // sólo se muestra la predicción si había dato en la hora de origen
+const P=(H,i)=>predOK(H,i)?S24['p'+H][i]:null;
+const M=(c,H,mo)=>D.modelo.metricas.find(r=>r.conjunto===c&&r.H===H&&r.modelo===mo);
+
+/* ---------- utilidades (las mismas del Sprint 2) ---------- */
+const tip=document.getElementById('tip');
+function showTip(html,ev){tip.innerHTML=html;tip.classList.add('on');moveTip(ev)}
+function moveTip(ev){const pad=14,r=tip.getBoundingClientRect();let x=ev.clientX+pad,y=ev.clientY+pad;if(x+r.width>innerWidth-8)x=ev.clientX-r.width-pad;if(y+r.height>innerHeight-8)y=ev.clientY-r.height-pad;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
+function hideTip(){tip.classList.remove('on')}
+function bindTip(sel,fn){sel.on('pointerenter',(ev,d)=>showTip(fn(d),ev)).on('pointermove',moveTip).on('pointerleave',hideTip)}
+const row=(k,v)=>`<div class="r"><span>${k}</span><span>${v}</span></div>`;
+const catPill=k=>k==null?'<span class="pill">sin dato</span>':`<span class="pill"><i style="background:var(${CATV[k]})"></i>${CATS[k]}</span>`;
+function frame(id,W,H,m){const host=d3.select('#'+id);host.selectAll('*').remove();const svg=host.append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img');const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);return{svg,g,w:W-m.l-m.r,h:H-m.t-m.b}}
+function legend(id,items){document.getElementById(id).innerHTML=items.map(it=>{let mk='';
+  if(it.t==='sw')mk=`<span class="sw" style="background:${it.c};${it.o?'opacity:'+it.o:''}"></span>`;
+  else if(it.t==='ln')mk=`<span class="ln" style="border-color:${it.c}"></span>`;
+  else if(it.t==='ds')mk=`<span class="ds" style="border-color:${it.c}"></span>`;
+  else if(it.t==='hx')mk=`<span class="hx"></span>`;
+  else if(it.t==='bx')mk=`<span class="bx"></span>`;
+  else if(it.t==='dt')mk=`<span class="dt" style="background:${it.c}"></span>`;
+  else if(it.t==='gr')return `<span class="it"><span class="gwrap"><span class="gr" style="background:linear-gradient(90deg,${it.c.join(',')})"></span><span class="gticks"><span>${it.a}</span><span>${it.b}</span></span></span>${it.l}</span>`;
+  else if(it.t==='txt')return `<span class="it" style="color:var(--faint)">${it.l}</span>`;
+  return `<span class="it">${mk}${it.l}</span>`}).join('')}
+function hatch(svg,id){const p=svg.append('defs').append('pattern').attr('id',id).attr('width',6).attr('height',6).attr('patternUnits','userSpaceOnUse').attr('patternTransform','rotate(45)');p.append('rect').attr('width',6).attr('height',6).style('fill',css('--panel2'));p.append('rect').attr('width',2.5).attr('height',6).style('fill',css('--none'));return `url(#${id})`}
+function seg(el,cb){el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v,b)}))}
+const yGrid=(g,y,w,n=5)=>g.append('g').attr('class','grid').call(d3.axisLeft(y).ticks(n).tickSize(-w).tickFormat(''));
+const catLegend=(x=[])=>[...CATS.slice(0,4).map((c,k)=>({t:'sw',c:`var(${CATV[k]})`,l:c})),...x];
+function hline(g,w,y,v,label,color,anchor='start'){g.append('line').attr('x1',0).attr('x2',w).attr('y1',y(v)).attr('y2',y(v)).style('stroke',color||css('--muted')).style('stroke-dasharray','5 4');if(label)g.append('text').attr('x',anchor==='start'?4:w-4).attr('y',y(v)-5).attr('text-anchor',anchor).style('font-size','10px').text(label)}
+
+/* =================== PORTADA =================== */
+let heroH=1;
+function drawHero(){const i0=idxOf(2024,12,3,0),i1=i0+47;const W=520,H=230,{g,w,h}=frame('pHero',W,H,{l:34,r:8,t:10,b:24});
+  const ii=d3.range(i0,i1+1);const x=d3.scaleUtc([tOf(i0),tOf(i1)],[0,w]);const ymax=d3.max(ii,i=>Math.max(S24.obs[i]||0,P(heroH,i)||0))*1.1;const y=d3.scaleLinear([0,ymax],[h,0]).nice();
+  yGrid(g,y,w,4);hline(g,w,y,UMB,`alerta ${UMB}`,css('--badTxt'),'end');
+  g.append('path').datum(ii).attr('d',d3.line().defined(i=>P(heroH,i)!=null).x(i=>x(tOf(i))).y(i=>y(P(heroH,i))).curve(d3.curveMonotoneX)).style('fill','none').style('stroke',HC(heroH)).style('stroke-width',2.2).style('stroke-dasharray','6 3');
+  const pl=g.append('path').datum(ii).attr('d',d3.line().defined(i=>S24.obs[i]!=null).x(i=>x(tOf(i))).y(i=>y(S24.obs[i])).curve(d3.curveMonotoneX)).style('fill','none').style('stroke',css('--obs')).style('stroke-width',2.4);
+  if(!reduce){const L=pl.node().getTotalLength();pl.attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().duration(1200).attr('stroke-dashoffset',0)}
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).ticks(d3.utcHour.every(12)).tickFormat(dt=>dt.getUTCHours()===0?`${dt.getUTCDate()} dic`:fH(dt)));
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4));
+  const hl=g.append('line').attr('y1',0).attr('y2',h).style('stroke',css('--fg')).style('opacity',0);
+  g.append('rect').attr('width',w).attr('height',h).style('fill','transparent').on('pointermove',ev=>{const i=Math.round(i0+(d3.pointer(ev)[0]/w)*(i1-i0));hl.attr('x1',x(tOf(i))).attr('x2',x(tOf(i))).style('opacity',.35);showTip(`<b>${fD(tOf(i))} · ${fH(tOf(i))}</b>${row('Observado',fmt(S24.obs[i])+' µg/m³')}${row(`Predicho +${heroH} h`,fmt(P(heroH,i))+' µg/m³')}`,ev)}).on('pointerleave',()=>{hl.style('opacity',0);hideTip()});
+  const m=M('prueba 2024',heroH,'Gradient boosting');document.getElementById('heroVal').textContent=fmt(m.R2,2);
+  document.getElementById('heroNote').innerHTML=`<span style="color:var(--obs);font-weight:600">Línea continua</span>: PM₁₀ medido (µg/m³). <span style="color:${HC(heroH)};font-weight:600">Línea punteada</span>: lo que el modelo predijo para esa hora con ${heroH} hora${heroH>1?'s':''} de anticipación. Error medio en 2024: ${fmt(m.MAE,1)} µg/m³.`}
+seg(document.getElementById('heroH'),v=>{heroH=+v;drawHero()});
+
+/* =================== DATOS: cobertura =================== */
+let covP='PM10';
+function drawCov(){const W=1000,H=300,{g,w,h}=frame('pCov',W,H,{l:46,r:6,t:6,b:22});const cw=w/12,ch=h/YRS.length;
+  const col=d3.scaleLinear([0,100],[css('--seq0'),css('--seq1')]);
+  YRS.forEach((yr,yi)=>{g.append('text').attr('x',-8).attr('y',yi*ch+ch/2+4).attr('text-anchor','end').text(yr);
+    d3.range(12).forEach(mi=>{const v=D.cobertura[covP][yi][mi]||0,ok=v>=75;const c=g.append('g').attr('transform',`translate(${mi*cw},${yi*ch})`).datum({yr,mi,v});
+      c.append('rect').attr('x',1).attr('y',1).attr('width',cw-2).attr('height',ch-2).attr('rx',3).style('fill',col(v)).style('stroke',ok?css('--fg'):'none').style('stroke-width',ok?1.6:0);
+      c.append('text').attr('x',cw/2).attr('y',ch/2+4).attr('text-anchor','middle').style('fill',v>55?'#fff':css('--ink')).style('font-weight',ok?600:400).text(Math.round(v));
+      bindTip(c,d=>`<b>${MESL[d.mi]} ${d.yr}</b>${row('Días con dato válido',fmt(d.v,0)+' %')}${row('¿Mes válido?',d.v>=75?'sí':'no')}`)})});
+  MES.forEach((n,i)=>g.append('text').attr('x',i*cw+cw/2).attr('y',h+16).attr('text-anchor','middle').text(n));
+  legend('lgCov',[{t:'gr',c:[css('--seq0'),css('--seq1')],a:'0 %',b:'100 %',l:'% de días con indicador válido'},{t:'bx',l:'Mes válido (≥ 75 %)'},{t:'txt',l:`Meses válidos: ${D.cobertura[covP].flat().filter(v=>v>=75).length} de 120`}])}
+seg(document.getElementById('covSeg'),v=>{covP=v;drawCov()});
+
+/* =================== HISTÓRICO =================== */
+let heatV='media';
+function drawHeat(){const W=1000,H=330,{g,svg,w,h}=frame('pHeat',W,H,{l:62,r:6,t:6,b:46});const cw=w/12,ch=(h-26)/YRS.length;const hp=hatch(svg,'hh');
+  const get=(yi,mi)=>D.mensual.valido[yi][mi]?(heatV==='media'?D.mensual.media[yi][mi]:heatV==='pct'?D.mensual.pct_mala_o_peor[yi][mi]:D.mensual.anomalia[yi][mi]):null;
+  let col,leg;
+  if(heatV==='anom'){col=d3.scaleLinear([-30,0,30],['#2f6b57','#f4f4ef','#a2434f']).clamp(true);leg={t:'gr',c:['#2f6b57','#f4f4ef','#a2434f'],a:'−30',b:'+30 µg/m³',l:'Verde = mejor que lo normal · rojo = peor'}}
+  else{const mx=heatV==='media'?95:100;col=d3.scaleSequential(d3.interpolateRgbBasis(['#fbf6e1','#f2d472','#eea26e','#bf6871','#7d3340'])).domain([heatV==='media'?15:0,mx]).clamp(true);leg={t:'gr',c:[col(heatV==='media'?15:0),col(mx*.55),col(mx)],a:heatV==='media'?'15':'0 %',b:heatV==='media'?'95 µg/m³':'100 %',l:'Claro = mejor · oscuro = peor'}}
+  document.getElementById('sHeat').textContent=heatV==='media'?'PM₁₀: media mensual de promedios diarios (µg/m³)':heatV==='pct'?'PM₁₀: % de días con categoría Mala o peor':'PM₁₀: diferencia contra el promedio de ese mes en 10 años (µg/m³)';
+  YRS.forEach((yr,yi)=>{g.append('text').attr('x',-8).attr('y',yi*ch+ch/2+4).attr('text-anchor','end').style('fill',D.representatividad[yr].rep?css('--fg'):css('--muted')).style('font-weight',D.representatividad[yr].rep?600:400).text(yr);
+    d3.range(12).forEach(mi=>{const v=get(yi,mi);const c=g.append('g').attr('transform',`translate(${mi*cw},${yi*ch})`).datum({yr,yi,mi,v});
+      c.append('rect').attr('x',1).attr('y',1).attr('width',cw-2).attr('height',ch-2).attr('rx',3).style('fill',v==null?hp:col(v));
+      c.append('text').attr('x',cw/2).attr('y',ch/2+4).attr('text-anchor','middle').style('font-size',v==null?'9px':'11.5px').style('fill',v==null?css('--faint'):(heatV==='anom'?(Math.abs(v)>18?'#fff':css('--ink')):(v>(heatV==='media'?66:60)?'#fff':css('--ink')))).text(v==null?'s/d':(heatV==='anom'&&v>0?'+':'')+Math.round(v));
+      bindTip(c,d=>`<b>${MESL[d.mi]} ${d.yr}</b>${row('Media PM₁₀',fmt(D.mensual.media[d.yi][d.mi],1)+' µg/m³')}${row('Promedio 10 años',fmt(D.climatologia[d.mi+1],1))}${row('Anomalía',fmt(D.mensual.anomalia[d.yi][d.mi],1))}${row('% días Mala o peor',fmt(D.mensual.pct_mala_o_peor[d.yi][d.mi],0)+' %')}${row('Cobertura',fmt(D.cobertura.PM10[d.yi][d.mi],0)+' %')}${d.v==null?'<div style="margin-top:4px;color:var(--muted)">Mes no válido (&lt; 75 % de días).</div>':''}`)})});
+  if(heatV==='media'){g.append('text').attr('x',-8).attr('y',h-8).attr('text-anchor','end').style('fill',css('--fg')).style('font-weight',600).text('10 años');
+    d3.range(12).forEach(mi=>g.append('text').attr('x',mi*cw+cw/2).attr('y',h-8).attr('text-anchor','middle').style('fill',css('--fg')).style('font-weight',600).text(Math.round(D.climatologia[mi+1])))}
+  MES.forEach((n,i)=>g.append('text').attr('x',i*cw+cw/2).attr('y',h+16).attr('text-anchor','middle').text(n));
+  legend('lgHeat',[leg,{t:'hx',l:'Mes no válido'},{t:'txt',l:'Año en negritas = representativo'}])}
+seg(document.getElementById('heatSeg'),v=>{heatV=v;drawHeat()});
+
+function drawTrend(){const W=1000,H=360,{g,w,h}=frame('pTrend',W,H,{l:48,r:10,t:30,b:52});const tk=D.tendencia.PM10_anomalia_mensual;
+  const x=d3.scaleLinear([2015,2025],[0,w]),y=d3.scaleLinear([-40,40],[h,0]);yGrid(g,y,w,8);
+  g.append('line').attr('x1',0).attr('x2',w).attr('y1',y(0)).attr('y2',y(0)).style('stroke',css('--muted'));
+  YRS.forEach((yr,yi)=>{const r=D.representatividad[yr];
+    if(!r.meses){g.append('rect').attr('x',x(yr)).attr('width',x(yr+1)-x(yr)).attr('y',0).attr('height',h).style('fill',css('--none')).style('opacity',.6);g.append('text').attr('x',x(yr+.5)).attr('y',14).attr('text-anchor','middle').text('sin PM₁₀');}
+    else{const gg=g.append('g').datum({yr,r});gg.append('rect').attr('x',x(yr)+6).attr('width',x(yr+1)-x(yr)-12).attr('y',y(Math.max(0,r.anom))).attr('height',Math.abs(y(r.anom)-y(0))).attr('rx',3).style('fill',r.rep?css('--pred'):'#f2d2b0').style('opacity',.55);
+      bindTip(gg,d=>`<b>${d.yr}</b>${row('Anomalía media',(d.r.anom>0?'+':'')+fmt(d.r.anom,1)+' µg/m³')}${row('Meses válidos',d.r.meses)}${row('Representativo',d.r.rep?'sí':'no')}${row('Media temporada seca',fmt(d.r.seca,1))}${row('Media lluvias',fmt(d.r.lluvias,1))}`)}
+    g.append('text').attr('x',x(yr+.5)).attr('y',h+18).attr('text-anchor','middle').style('fill',css('--fg')).style('font-weight',r.rep?600:400).text(yr);
+    g.append('text').attr('x',x(yr+.5)).attr('y',h+33).attr('text-anchor','middle').style('font-size','10px').text(r.meses?`${r.anom>0?'+':''}${fmt(r.anom,1)} · ${r.meses} m`:'—');
+    d3.range(12).forEach(mi=>{const v=D.mensual.valido[yi][mi]?D.mensual.anomalia[yi][mi]:null;if(v==null)return;
+      const c=g.append('circle').datum({yr,mi,v}).attr('cx',x(yr+(mi+.5)/12)).attr('cy',y(Math.max(-40,Math.min(40,v)))).attr('r',3.6).style('fill',css('--ink')).style('opacity',.65);
+      bindTip(c,d=>`<b>${MESL[d.mi]} ${d.yr}</b>${row('Anomalía',(d.v>0?'+':'')+fmt(d.v,1)+' µg/m³')}`)})});
+  const t0=2020;g.append('line').attr('x1',x(2015)).attr('x2',x(2025)).attr('y1',y(tk.sen*(2015-t0))).attr('y2',y(tk.sen*(2025-t0))).style('stroke',css('--badTxt')).style('stroke-width',2).style('stroke-dasharray','7 4');
+  g.append('text').attr('x',4).attr('y',-12).style('fill',css('--badTxt')).style('font-size','11.5px').text(`Pendiente de Sen ${tk.sen>0?'+':''}${fmt(tk.sen,2)} µg/m³ por año · Mann-Kendall estacional p = ${fmt(tk.p,2)} (no significativa)`);
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(8));g.append('text').attr('transform','rotate(-90)').attr('x',-h/2).attr('y',-36).attr('text-anchor','middle').text('µg/m³ vs. lo normal');
+  legend('lgTrend',[{t:'dt',c:'var(--ink)',l:'Anomalía de un mes válido'},{t:'sw',c:'var(--pred)',o:.55,l:'Promedio del año representativo'},{t:'sw',c:'#f2d2b0',l:'Promedio del año parcial'},{t:'ds',c:'var(--badTxt)',l:'Tendencia de Sen'}]);
+  document.getElementById('tkTrend').textContent=`No hay una tendencia demostrable en 10 años: la pendiente es de +${fmt(tk.sen,2)} µg/m³ por año con p = ${fmt(tk.p,2)}; con sólo los años representativos el resultado es igual (p = ${fmt(D.tendencia.PM10_solo_anios_representativos.p,2)}). Lo que sí cambia es cada año: 2023 estuvo ${fmt(D.representatividad[2023].anom,1)} µg/m³ arriba de lo normal y 2024, ${fmt(Math.abs(D.representatividad[2024].anom),1)} abajo.`}
+
+let seasonY=2024;
+function drawSeason(){const W=560,H=330,{g,w,h}=frame('pSeason',W,H,{l:40,r:8,t:10,b:26});const x=d3.scaleBand(d3.range(12),[0,w]).padding(.25),y=d3.scaleLinear([0,100],[h,0]);yGrid(g,y,w);
+  [[45,'Buena ≤ 45'],[60,'Aceptable ≤ 60']].forEach(([v,t])=>hline(g,w,y,v,t,null,'end'));
+  d3.range(12).forEach(mi=>{const cl=D.climatologia[mi+1];const b=g.append('rect').datum({mi,cl}).attr('x',x(mi)).attr('width',x.bandwidth()).attr('y',y(cl)).attr('height',h-y(cl)).attr('rx',3).style('fill',[10,11,0,1,2,3,4].includes(mi)?css('--pred'):css('--ridge')).style('opacity',.28);
+    bindTip(b,d=>`<b>${MESL[d.mi]}</b>${row('Promedio 10 años',fmt(d.cl,1)+' µg/m³')}`);
+    YRS.forEach((yr,yi)=>{const v=D.mensual.valido[yi][mi]?D.mensual.media[yi][mi]:null;if(v==null)return;const sel=yr===seasonY;
+      const c=g.append('circle').datum({yr,mi,v}).attr('cx',x(mi)+x.bandwidth()/2+(sel?0:(yi-4.5)*1.3)).attr('cy',y(v)).attr('r',sel?5:3).style('fill',sel?css('--ink'):css('--faint')).style('opacity',sel?1:.7).style('stroke',sel?css('--panel'):'none').style('stroke-width',1.5);
+      bindTip(c,d=>`<b>${MESL[d.mi]} ${d.yr}</b>${row('Media PM₁₀',fmt(d.v,1)+' µg/m³')}${row('Promedio 10 años',fmt(D.climatologia[d.mi+1],1))}`)})});
+  const yi=YRS.indexOf(seasonY);if(yi>=0)g.append('path').datum(d3.range(12)).attr('d',d3.line().defined(mi=>D.mensual.valido[yi][mi]).x(mi=>x(mi)+x.bandwidth()/2).y(mi=>y(D.mensual.media[yi][mi]||0))).style('fill','none').style('stroke',css('--ink')).style('stroke-width',1.8).lower();
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).tickFormat(i=>MES[i][0]));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5));
+  legend('lgSeason',[{t:'sw',c:'var(--pred)',o:.3,l:'Promedio 10 años · secas'},{t:'sw',c:'var(--ridge)',o:.3,l:'Promedio · lluvias'},{t:'dt',c:'var(--faint)',l:'Otros años'},{t:'ln',c:'var(--ink)',l:`${seasonY}`}])}
+(()=>{const el=document.getElementById('seasonSeg');el.innerHTML=YRS.filter(y=>D.representatividad[y].meses).map(y=>`<button data-v="${y}" aria-pressed="${y===seasonY}">${y}</button>`).join('');seg(el,v=>{seasonY=+v;drawSeason()})})();
+
+function hourChart(id,series,opts){const W=opts.W||560,H=opts.H||260,{g,w,h}=frame(id,W,H,{l:40,r:10,t:10,b:34});const x=d3.scaleLinear([0,23],[0,w]);
+  const ymax=d3.max(series.flatMap(s=>[...(s.hi||[]),...s.v].filter(v=>v!=null)).concat(opts.limit||0))*1.1;const y=d3.scaleLinear([0,ymax],[h,0]).nice();yGrid(g,y,w,4);
+  if(opts.limit)hline(g,w,y,opts.limit,opts.limitLabel);
+  series.forEach(s=>{if(s.lo)g.append('path').datum(d3.range(24)).attr('d',d3.area().x(i=>x(i)).y0(i=>y(s.lo[i])).y1(i=>y(s.hi[i])).curve(d3.curveMonotoneX)).style('fill',s.c).style('opacity',.15);
+    g.append('path').datum(s.v).attr('d',d3.line().defined(v=>v!=null).x((v,i)=>x(i)).y(v=>y(v)).curve(d3.curveMonotoneX)).style('fill','none').style('stroke',s.c).style('stroke-width',s.w||2.4).style('stroke-dasharray',s.dash||null)});
+  if(opts.mark!=null)g.append('line').attr('x1',x(opts.mark)).attr('x2',x(opts.mark)).attr('y1',0).attr('y2',h).style('stroke',css('--fg')).style('stroke-dasharray','2 3');
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).tickValues(d3.range(0,24,3)).tickFormat(d=>d+' h'));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4));
+  const hl=g.append('line').attr('y1',0).attr('y2',h).style('stroke',css('--fg')).style('opacity',0);
+  g.append('rect').attr('width',w).attr('height',h).style('fill','transparent').on('pointermove',ev=>{const i=Math.round(x.invert(d3.pointer(ev)[0]));if(i<0||i>23)return;hl.attr('x1',x(i)).attr('x2',x(i)).style('opacity',.35);
+    showTip(`<b>${i}:00 h</b>`+series.map(s=>row(s.name,s.v[i]==null?'—':`${fmt(s.v[i],1)} ${opts.unit}`)).join(''),ev)}).on('pointerleave',()=>{hl.style('opacity',0);hideTip()})}
+function drawHour(){hourChart('pHour',[{name:'Secas (mediana)',c:css('--pred'),v:D.ciclo.seca.med,lo:D.ciclo.seca.p25,hi:D.ciclo.seca.p75},{name:'Lluvias (mediana)',c:css('--ridge'),v:D.ciclo.lluvias.med,lo:D.ciclo.lluvias.p25,hi:D.ciclo.lluvias.p75}],{unit:'µg/m³',limit:45,limitLabel:'Buena ≤ 45',H:250});
+  legend('lgHour',[{t:'ln',c:'var(--pred)',l:'Temporada seca (nov–may)'},{t:'ln',c:'var(--ridge)',l:'Lluvias (jun–oct)'},{t:'txt',l:'Banda = P25–P75'}]);
+  const W=560,H=120,{g,w,h}=frame('pWeek',W,H,{l:40,r:10,t:16,b:22});const dias=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];const vals=d3.range(7).map(i=>D.semana[i]);
+  const x=d3.scaleBand(d3.range(7),[0,w]).padding(.25),y=d3.scaleLinear([0,d3.max(vals)*1.1],[h,0]);
+  const gg=g.selectAll('g.b').data(vals).join('g');gg.append('rect').attr('x',(v,i)=>x(i)).attr('width',x.bandwidth()).attr('y',v=>y(v)).attr('height',v=>h-y(v)).attr('rx',3).style('fill',(v,i)=>i===6?css('--hist'):css('--ink')).style('opacity',.85);
+  gg.append('text').attr('x',(v,i)=>x(i)+x.bandwidth()/2).attr('y',v=>y(v)-4).attr('text-anchor','middle').style('fill',css('--fg')).text(v=>fmt(v,0));
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).tickFormat(i=>dias[i]));
+  g.append('text').attr('x',0).attr('y',-4).style('font-size','10.5px').text('PM₁₀ horario promedio por día de la semana (µg/m³) · el domingo baja 13 %')}
+
+let dailyY='todos';
+function drawDaily(){const W=1000,H=300,{g,w,h}=frame('pDaily',W,H,{l:44,r:10,t:16,b:24});const d0=Date.UTC(2015,0,1);
+  const all=D.dia.pm10.map((v,i)=>({i,t:new Date(d0+i*864e5),v}));const sel=dailyY==='todos'?all:all.filter(d=>d.t.getUTCFullYear()===+dailyY);
+  const x=d3.scaleUtc(d3.extent(sel,d=>d.t),[0,w]),y=d3.scaleLinear([0,dailyY==='todos'?240:Math.max(140,d3.max(sel,d=>d.v)*1.12)],[h,0]);yGrid(g,y,w,4);
+  // meses no válidos en gris
+  YRS.forEach((yr,yi)=>d3.range(12).forEach(mi=>{if(D.mensual.valido[yi][mi])return;const a=new Date(Date.UTC(yr,mi,1)),b=new Date(Date.UTC(yr,mi+1,1));if(b<=x.domain()[0]||a>=x.domain()[1])return;
+    g.append('rect').attr('x',Math.max(0,x(a))).attr('width',Math.max(0,Math.min(w,x(b))-Math.max(0,x(a)))).attr('y',0).attr('height',h).style('fill',css('--none')).style('opacity',.55)}));
+  hline(g,w,y,60,'Aceptable ≤ 60',null,'end');hline(g,w,y,132,'Mala ≤ 132',css('--vbad'),'end');
+  g.append('path').datum(sel).attr('d',d3.line().defined(d=>d.v!=null).x(d=>x(d.t)).y(d=>y(Math.min(d.v,y.domain()[1])))).style('fill','none').style('stroke',css('--ink')).style('stroke-width',dailyY==='todos'?.7:1.4).style('opacity',.85);
+  const top=sel.filter(d=>d.v!=null).sort((a,b)=>b.v-a.v).slice(0,dailyY==='todos'?5:3);
+  top.forEach((d,k)=>{g.append('circle').attr('cx',x(d.t)).attr('cy',y(Math.min(d.v,y.domain()[1]))).attr('r',4.5).style('fill',css('--panel')).style('stroke',css('--badTxt')).style('stroke-width',2);
+    g.append('text').attr('x',x(d.t)+(x(d.t)>w-120?-8:8)).attr('y',y(Math.min(d.v,y.domain()[1]))+4+(k%2?12:0)).attr('text-anchor',x(d.t)>w-120?'end':'start').style('fill',css('--fg')).style('font-size','10.5px').text(`${fD(d.t)} · ${d.v}`)});
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).ticks(dailyY==='todos'?d3.utcYear.every(1):d3.utcMonth.every(1)).tickFormat(dt=>dailyY==='todos'?dt.getUTCFullYear():MES[dt.getUTCMonth()]));
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4));
+  const hl=g.append('line').attr('y1',0).attr('y2',h).style('stroke',css('--fg')).style('opacity',0);
+  g.append('rect').attr('width',w).attr('height',h).style('fill','transparent').on('pointermove',ev=>{const t=x.invert(d3.pointer(ev)[0]);const i=Math.round((t-d0)/864e5);const d=all[i];if(!d)return;hl.attr('x1',x(d.t)).attr('x2',x(d.t)).style('opacity',.35);
+    showTip(`<b>${fD(d.t)}</b>${row('PM₁₀ diario',d.v==null?'sin dato':d.v+' µg/m³')}<div style="margin-top:4px">${catPill(D.dia.cat[i])}</div>`,ev)}).on('pointerleave',()=>{hl.style('opacity',0);hideTip()});
+  legend('lgDaily',[{t:'ln',c:'var(--ink)',l:'PM₁₀ promedio diario'},{t:'sw',c:'var(--none)',l:'Mes no válido'},{t:'dt',c:'var(--badTxt)',l:'Días más altos'},{t:'ds',c:'var(--muted)',l:'Límites NOM-172'}])}
+(()=>{const el=document.getElementById('dailySeg');el.innerHTML=['todos',...YRS.filter(y=>D.representatividad[y].meses)].map(y=>`<button data-v="${y}" aria-pressed="${y==='todos'}">${y==='todos'?'10 años':y}</button>`).join('');seg(el,v=>{dailyY=v;drawDaily()})})();
+
+function drawFiestas(){const F=D.fiestas;const W=1000,H=300,{g,w,h}=frame('pFiestas',W,H,{l:48,r:10,t:16,b:26});const x=d3.scaleBand(F.map(f=>f.invierno),[0,w]).padding(.3),y=d3.scaleLinear([0,650],[h,0]);yGrid(g,y,w,5);
+  F.forEach(f=>{const cx=x(f.invierno)+x.bandwidth()/2;const gg=g.append('g').datum(f);
+    gg.append('line').attr('x1',cx).attr('x2',cx).attr('y1',y(f.mediana_resto)).attr('y2',y(f.p75_resto)).style('stroke',css('--faint')).style('stroke-width',8).style('opacity',.6);
+    gg.append('circle').attr('cx',cx).attr('cy',y(f.mediana_resto)).attr('r',5).style('fill',css('--ink'));
+    if(f.navidad!=null){gg.append('path').attr('d',d3.symbol(d3.symbolDiamond,90)).attr('transform',`translate(${cx-14},${y(f.navidad)})`).style('fill',css('--pred'));if(f.navidad>=250)gg.append('text').attr('x',cx-14).attr('y',y(f.navidad)-10).attr('text-anchor','middle').style('fill',css('--fg')).text(Math.round(f.navidad))}
+    if(f.anio_nuevo!=null){gg.append('path').attr('d',d3.symbol(d3.symbolStar,110)).attr('transform',`translate(${cx+14},${y(f.anio_nuevo)})`).style('fill',css('--badTxt'));if(f.anio_nuevo>=250)gg.append('text').attr('x',cx+14).attr('y',y(f.anio_nuevo)-10).attr('text-anchor','middle').style('fill',css('--fg')).text(Math.round(f.anio_nuevo))}
+    gg.append('rect').attr('x',x(f.invierno)).attr('width',x.bandwidth()).attr('y',0).attr('height',h).style('fill','transparent');
+    bindTip(gg,d=>`<b>Invierno ${d.invierno}</b>${row('25 dic, 0–6 h',d.navidad==null?'sin dato':fmt(d.navidad)+' µg/m³')}${row('1 ene, 0–6 h',d.anio_nuevo==null?'sin dato':fmt(d.anio_nuevo)+' µg/m³')}${row('Otras noches (mediana)',fmt(d.mediana_resto)+' µg/m³')}${row('Noches comparadas',d.noches_resto)}`)});
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5));
+  legend('lgFiestas',[{t:'dt',c:'var(--ink)',l:'Otras madrugadas de dic–ene (mediana; barra hasta P75)'},{t:'sw',c:'var(--pred)',l:'Madrugada del 25 de diciembre'},{t:'sw',c:'var(--badTxt)',l:'Madrugada del 1 de enero'},{t:'txt',l:'µg/m³, máximo horario 0–6 h'}])}
+
+function drawCat(){const W=560,H=320,{g,w,h}=frame('pCat',W,H,{l:34,r:6,t:18,b:40});const x=d3.scaleBand(YRS,[0,w]).padding(.22),y=d3.scaleLinear([0,100],[h,0]);
+  YRS.forEach(yr=>{const c=D.categorias[yr],r=D.representatividad[yr];if(!c.n){g.append('rect').attr('x',x(yr)).attr('width',x.bandwidth()).attr('y',0).attr('height',h).style('fill',css('--none'));g.append('text').attr('x',x(yr)+x.bandwidth()/2).attr('y',h/2).attr('text-anchor','middle').style('font-size','9px').text('sin');return}
+    let acc=0;c.p.forEach((p,k)=>{if(!p)return;const b0=acc;acc+=p;const gg=g.append('g').datum({yr,k,p,n:c.n,rep:r.rep});
+      gg.append('rect').attr('x',x(yr)).attr('width',x.bandwidth()).attr('y',y(acc)).attr('height',y(b0)-y(acc)).style('fill',catColor(k)).style('opacity',r.rep?1:.42).style('stroke',css('--panel')).style('stroke-width',1);
+      if(p>=12)gg.append('text').attr('x',x(yr)+x.bandwidth()/2).attr('y',y(b0+p/2)+4).attr('text-anchor','middle').style('fill',css('--ink')).style('font-size','10px').style('font-weight',r.rep?600:400).text(Math.round(p));
+      bindTip(gg,d=>`<b>${d.yr} · ${CATS[d.k]}</b>${row('% de días',fmt(d.p,1)+' %')}${row('Días con PM₁₀',d.n)}${row('Representativo',d.rep?'sí':'no (parcial)')}`)});
+    g.append('text').attr('x',x(yr)+x.bandwidth()/2).attr('y',-5).attr('text-anchor','middle').style('font-size','9px').text(c.n+' d')});
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).tickFormat(v=>String(v).slice(2))).selectAll('text').style('font-weight',v=>D.representatividad[v].rep?600:400).style('fill',v=>D.representatividad[v].rep?css('--fg'):css('--muted'));
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5).tickFormat(d=>d+'%'));
+  legend('lgCat',catLegend([{t:'txt',l:'Años: 15 = 2015 … 24 = 2024'}]))}
+
+let metT='todo el año';
+function drawMet(){const vars=['NO₂ (tráfico)','CO (combustión)','Temperatura','Viento','Lluvia','Humedad'];const C=D.correlaciones.filter(r=>r.contaminante==='PM10'&&r.temporada===metT);
+  const W=560,H=210,{g,w,h}=frame('pMet',W,H,{l:120,r:40,t:6,b:24});const y=d3.scaleBand(vars,[0,h]).padding(.25),x=d3.scaleLinear([-.7,.7],[0,w]);
+  g.append('g').attr('class','grid').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).ticks(7).tickSize(-h).tickFormat(''));
+  g.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',0).attr('y2',h).style('stroke',css('--muted'));
+  vars.forEach(v=>{const r=C.find(c=>c.variable===v);g.append('text').attr('x',-8).attr('y',y(v)+y.bandwidth()/2+4).attr('text-anchor','end').style('fill',css('--fg')).text(v);if(!r)return;
+    const gg=g.append('g').datum(r);gg.append('rect').attr('x',x(Math.min(0,r.rho))).attr('width',Math.abs(x(r.rho)-x(0))).attr('y',y(v)).attr('height',y.bandwidth()).attr('rx',3).style('fill',r.rho<0?css('--accent'):css('--badTxt')).style('opacity',.8);
+    gg.append('text').attr('x',x(r.rho)+(r.rho<0?-4:4)).attr('y',y(v)+y.bandwidth()/2+4).attr('text-anchor',r.rho<0?'end':'start').style('fill',css('--fg')).text((r.rho>0?'+':'')+fmt(r.rho,2));
+    bindTip(gg,d=>`<b>PM₁₀ y ${d.variable}</b>${row('ρ de Spearman',(d.rho>0?'+':'')+fmt(d.rho,3))}${row('Días',d.n)}${row('Años con dato',d.anios)}${row('Temporada',d.temporada)}`)});
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).ticks(7));
+  const V=D.viento;const W2=560,H2=170,F=frame('pWind',W2,H2,{l:40,r:10,t:18,b:30});const xb=d3.scaleBand(V.map(v=>v.bin),[0,F.w]).padding(.25),yb=d3.scaleLinear([0,80],[F.h,0]);
+  const gg=F.g.selectAll('g.b').data(V).join('g');gg.append('line').attr('x1',v=>xb(v.bin)+xb.bandwidth()/2).attr('x2',v=>xb(v.bin)+xb.bandwidth()/2).attr('y1',v=>yb(v.p25)).attr('y2',v=>yb(v.p75)).style('stroke',css('--faint')).style('stroke-width',2);
+  gg.append('rect').attr('x',v=>xb(v.bin)).attr('width',xb.bandwidth()).attr('y',v=>yb(v.mediana)).attr('height',v=>F.h-yb(v.mediana)).attr('rx',3).style('fill',css('--ink')).style('opacity',.8);
+  gg.append('text').attr('x',v=>xb(v.bin)+xb.bandwidth()/2).attr('y',v=>yb(v.mediana)+14).attr('text-anchor','middle').style('fill','#fff').style('font-size','10px').text(v=>Math.round(v.mediana));
+  bindTip(gg,v=>`<b>Viento ${v.bin} m/s</b>${row('PM₁₀ mediana',fmt(v.mediana,0))}${row('P25–P75',`${fmt(v.p25,0)}–${fmt(v.p75,0)}`)}${row('Días',v.n)}`);
+  F.g.append('g').attr('class','axis').attr('transform',`translate(0,${F.h})`).call(d3.axisBottom(xb));F.g.append('text').attr('x',0).attr('y',-6).style('font-size','10.5px').text('PM₁₀ diario (mediana) según el viento promedio del día, m/s');
+  legend('lgMet',[{t:'sw',c:'var(--accent)',l:'Asociación inversa'},{t:'sw',c:'var(--badTxt)',l:'Asociación directa'}])}
+seg(document.getElementById('metSeg'),v=>{metT=v;drawMet()});
+
+function drawO3(){const W=1000,H=250,{g,w,h}=frame('pO3',W,H,{l:44,r:10,t:16,b:24});const pts=[];YRS.forEach((yr,yi)=>d3.range(12).forEach(mi=>pts.push({t:new Date(Date.UTC(yr,mi,15)),v:D.mensual.o3[yi][mi],yr,mi})));
+  const x=d3.scaleUtc([new Date(Date.UTC(2015,0,1)),new Date(Date.UTC(2025,0,1))],[0,w]),y=d3.scaleLinear([0,120],[h,0]);yGrid(g,y,w,4);hline(g,w,y,58,'Buena ≤ 58 ppb',null,'end');
+  const br=new Date(Date.UTC(2017,4,19));g.append('rect').attr('x',0).attr('width',x(br)).attr('y',0).attr('height',h).style('fill',css('--bg2'));
+  g.append('line').attr('x1',x(br)).attr('x2',x(br)).attr('y1',0).attr('y2',h).style('stroke',css('--badTxt')).style('stroke-dasharray','5 4');
+  g.append('text').attr('x',x(br)+6).attr('y',12).style('fill',css('--badTxt')).text(`19-may-2017: de ${fmt(D.o3_cambio.antes,0)} a ${fmt(D.o3_cambio.despues,0)} ppb`);
+  g.append('path').datum(pts).attr('d',d3.line().defined(d=>d.v!=null).x(d=>x(d.t)).y(d=>y(d.v))).style('fill','none').style('stroke','#2c7893').style('stroke-width',1.8);
+  const c=g.selectAll('circle').data(pts.filter(d=>d.v!=null)).join('circle').attr('cx',d=>x(d.t)).attr('cy',d=>y(d.v)).attr('r',3).style('fill','#2c7893');
+  bindTip(c,d=>`<b>${MESL[d.mi]} ${d.yr}</b>${row('O₃ máx. diario (prom.)',fmt(d.v,1)+' ppb')}`);
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).ticks(d3.utcYear.every(1)).tickFormat(d=>d.getUTCFullYear()));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4));
+  legend('lgO3',[{t:'ln',c:'#2c7893',l:'O₃, promedio mensual del máximo horario (ppb)'},{t:'sw',c:'var(--bg2)',l:'Antes del cambio de nivel'},{t:'txt',l:'Huecos = meses no válidos'}])}
+
+/* =================== RESULTADOS =================== */
+function drawTable(){const mods=['Gradient boosting','Ridge (lineal)','Persistencia'];let html='<thead><tr><th>Horizonte</th><th>Modelo</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">R²</th><th class="n">Horas</th></tr></thead><tbody>';
+  [1,2,3].forEach(H=>mods.forEach((mo,k)=>{const r=M('prueba 2024',H,mo);html+=`<tr class="${k===0?'best':''}">${k===0?`<td rowspan="3"><b>+${H} hora${H>1?'s':''}</b></td>`:''}<td>${k===0?'<b>'+mo+'</b>':mo}</td><td class="n">${fmt(r.MAE,1)}</td><td class="n">${fmt(r.RMSE,1)}</td><td class="n">${fmt(r.R2,2)}</td><td class="n">${fmt(r.n)}</td></tr>`}));
+  document.getElementById('tMet').innerHTML=html+'</tbody>'}
+let met3='MAE';
+function drawMet3(){const mods=['Gradient boosting','Ridge (lineal)','Persistencia'],cols=[css('--pred'),css('--ridge'),css('--pers')];
+  const W=560,H=280,{g,w,h}=frame('pMet3',W,H,{l:40,r:8,t:16,b:26});const x=d3.scaleBand([1,2,3],[0,w]).padding(.25),xs=d3.scaleBand(mods,[0,x.bandwidth()]).padding(.08);
+  const vals=[1,2,3].flatMap(H=>mods.map(mo=>({H,mo,v:M('prueba 2024',H,mo)[met3]})));const y=d3.scaleLinear([0,met3==='R2'?1:d3.max(vals,d=>d.v)*1.15],[h,0]);yGrid(g,y,w,4);
+  const gg=g.selectAll('g.b').data(vals).join('g');
+  const r=gg.append('rect').attr('x',d=>x(d.H)+xs(d.mo)).attr('width',xs.bandwidth()).attr('y',d=>y(d.v)).attr('height',d=>h-y(d.v)).attr('rx',3).style('fill',d=>cols[mods.indexOf(d.mo)]);
+  if(!reduce)r.attr('y',h).attr('height',0).transition().duration(DUR).attr('y',d=>y(d.v)).attr('height',d=>h-y(d.v));
+  gg.append('text').attr('x',d=>x(d.H)+xs(d.mo)+xs.bandwidth()/2).attr('y',d=>y(d.v)-4).attr('text-anchor','middle').style('font-size','9.5px').style('fill',css('--fg')).text(d=>fmt(d.v,met3==='R2'?2:1));
+  bindTip(gg,d=>`<b>${d.mo} · +${d.H} h</b>${row(met3==='R2'?'R²':met3,fmt(d.v,met3==='R2'?3:2))}`);
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).tickFormat(H=>`+${H} h`));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4));
+  document.getElementById('hMet3').textContent=met3==='R2'?'R² por horizonte (mayor es mejor)':`${met3} por horizonte (µg/m³, menor es mejor)`;
+  legend('lgMet3',mods.map((m,i)=>({t:'sw',c:cols[i],l:m})))}
+seg(document.getElementById('met3Seg'),v=>{met3=v;drawMet3()});
+
+/* =================== PREDICCIÓN =================== */
+let predM=12,predHs=new Set([1]);
+function drawPred(){const i0=idxOf(2024,predM,1,0),i1=predM===12?N24-1:idxOf(2024,predM+1,1,0)-1;const ii=d3.range(i0,i1+1);
+  const W=1000,H=330,{g,w,h}=frame('pPred',W,H,{l:44,r:10,t:10,b:26});const x=d3.scaleUtc([tOf(i0),tOf(i1)],[0,w]);
+  const ymax=d3.max(ii,i=>Math.max(S24.obs[i]||0,...[...predHs].map(H=>P(H,i)||0)))*1.08;const y=d3.scaleLinear([0,Math.max(80,ymax)],[h,0]).nice();yGrid(g,y,w,5);
+  const H1=Math.min(...predHs);
+  g.append('path').datum(ii).attr('d',d3.area().defined(i=>P(H1,i)!=null&&S24['lo'+H1][i]!=null).x(i=>x(tOf(i))).y0(i=>y(S24['lo'+H1][i])).y1(i=>y(Math.min(S24['hi'+H1][i],y.domain()[1])))).style('fill',HC(H1)).style('opacity',.14);
+  ii.filter(i=>S24.obs[i]==null).forEach(i=>g.append('rect').attr('x',x(tOf(i))).attr('width',Math.max(1,w/ii.length)).attr('y',0).attr('height',h).style('fill',css('--none')).style('opacity',.5));
+  hline(g,w,y,UMB,`umbral de alerta ${UMB}`,css('--badTxt'),'end');
+  [...predHs].sort((a,b)=>b-a).forEach(H=>g.append('path').datum(ii).attr('d',d3.line().defined(i=>P(H,i)!=null).x(i=>x(tOf(i))).y(i=>y(P(H,i)))).style('fill','none').style('stroke',HC(H)).style('stroke-width',1.5).style('stroke-dasharray','5 2'));
+  g.append('path').datum(ii).attr('d',d3.line().defined(i=>S24.obs[i]!=null).x(i=>x(tOf(i))).y(i=>y(S24.obs[i]))).style('fill','none').style('stroke',css('--obs')).style('stroke-width',1.8);
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).ticks(d3.utcDay.every(predM===2?3:3)).tickFormat(dt=>dt.getUTCDate()));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5));
+  const hl=g.append('line').attr('y1',0).attr('y2',h).style('stroke',css('--fg')).style('opacity',0);
+  g.append('rect').attr('width',w).attr('height',h).style('fill','transparent').on('pointermove',ev=>{const i=Math.round(i0+(d3.pointer(ev)[0]/w)*(i1-i0));hl.attr('x1',x(tOf(i))).attr('x2',x(tOf(i))).style('opacity',.35);
+    showTip(`<b>${fD(tOf(i))} · ${fH(tOf(i))}</b>${row('Observado',S24.obs[i]==null?'sin dato':S24.obs[i]+' µg/m³')}${[1,2,3].map(H=>row(`Predicho +${H} h`,P(H,i)==null?'—':P(H,i)+' µg/m³')).join('')}${P(H1,i)!=null?row(`Intervalo 80 % (+${H1} h)`,`${S24['lo'+H1][i]}–${S24['hi'+H1][i]}`):''}`,ev)}).on('pointerleave',()=>{hl.style('opacity',0);hideTip()});
+  const mm=D.modelo.mes.filter(r=>r.mes===predM);document.getElementById('hPred').textContent=`${MESL[predM-1][0].toUpperCase()+MESL[predM-1].slice(1)} de 2024`;
+  document.getElementById('sPred').textContent=`MAE del mes: ${[1,2,3].map(H=>`+${H} h ${fmt(mm.find(r=>r.H===H).MAE,1)}`).join(' · ')} µg/m³ · gris = hora sin dato observado`;
+  legend('lgPred',[{t:'ln',c:'var(--obs)',l:'Observado'},...[1,2,3].filter(H=>predHs.has(H)).map(H=>({t:'ds',c:HC(H),l:`Predicho +${H} h`})),{t:'sw',c:HC(H1),o:.25,l:`Intervalo 80 % de +${H1} h`},{t:'ds',c:'var(--badTxt)',l:`Alerta ${UMB} µg/m³`}])}
+(()=>{const el=document.getElementById('predMes');el.innerHTML=MES.map((m,i)=>`<button data-v="${i+1}" aria-pressed="${i===11}">${m}</button>`).join('');seg(el,v=>{predM=+v;drawPred()});
+  document.querySelectorAll('#predH button').forEach(b=>b.addEventListener('click',()=>{const H=+b.dataset.v;if(predHs.has(H)&&predHs.size>1)predHs.delete(H);else predHs.add(H);document.querySelectorAll('#predH button').forEach(x=>x.setAttribute('aria-pressed',predHs.has(+x.dataset.v)));drawPred()}))})();
+
+let scH=1;
+function drawScatter(){const W=560,H=440,{g,w,h}=frame('pSc',W,H,{l:44,r:10,t:10,b:36});const lim=260,x=d3.scaleLinear([0,lim],[0,w]),y=d3.scaleLinear([0,lim],[h,0]);yGrid(g,y,w,5);
+  const pts=d3.range(N24).filter(i=>S24.obs[i]!=null&&P(scH,i)!=null).map(i=>({i,o:S24.obs[i],p:P(scH,i)}));
+  g.append('g').selectAll('circle').data(pts).join('circle').attr('cx',d=>x(Math.min(d.o,lim))).attr('cy',d=>y(Math.min(d.p,lim))).attr('r',1.7).style('fill',HC(scH)).style('opacity',.22);
+  g.append('line').attr('x1',0).attr('y1',h).attr('x2',w).attr('y2',0).style('stroke',css('--ink')).style('stroke-dasharray','6 4');
+  g.append('text').attr('x',x(40)).attr('y',y(215)).text('arriba: sobreestima');g.append('text').attr('x',x(170)).attr('y',y(25)).text('abajo: subestima');
+  const m=M('prueba 2024',scH,'Gradient boosting');g.append('text').attr('x',8).attr('y',16).style('fill',css('--fg')).style('font-size','12px').text(`MAE ${fmt(m.MAE,1)} · RMSE ${fmt(m.RMSE,1)} · R² ${fmt(m.R2,2)}`);
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).ticks(5));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5));
+  g.append('text').attr('x',w/2).attr('y',h+30).attr('text-anchor','middle').text('Observado (µg/m³)');g.append('text').attr('transform','rotate(-90)').attr('x',-h/2).attr('y',-34).attr('text-anchor','middle').text('Predicho (µg/m³)');
+  legend('lgSc',[{t:'dt',c:HC(scH),l:`Una hora de 2024 (n = ${fmt(pts.length)})`},{t:'ds',c:'var(--ink)',l:'Acierto perfecto'}])}
+seg(document.getElementById('scH'),v=>{scH=+v;drawScatter()});
+
+function grouped(id,cats,getter,opts){const W=560,H=opts.H||300,{g,w,h}=frame(id,W,H,{l:44,r:8,t:14,b:opts.b||40});const x=d3.scaleBand(cats,[0,w]).padding(.2);const keys=opts.keys;const xs=d3.scaleBand(keys.map(k=>k.id),[0,x.bandwidth()]).padding(.06);
+  const vals=cats.flatMap(c=>keys.map(k=>({c,k,v:getter(c,k)})));const ext=d3.extent(vals,d=>d.v);const y=d3.scaleLinear([Math.min(0,ext[0]*1.1),Math.max(0,ext[1]*1.15)],[h,0]).nice();yGrid(g,y,w,5);
+  g.append('line').attr('x1',0).attr('x2',w).attr('y1',y(0)).attr('y2',y(0)).style('stroke',css('--muted'));
+  const gg=g.selectAll('g.b').data(vals).join('g');gg.append('rect').attr('x',d=>x(d.c)+xs(d.k.id)).attr('width',xs.bandwidth()).attr('y',d=>y(Math.max(0,d.v))).attr('height',d=>Math.abs(y(d.v)-y(0))).attr('rx',2).style('fill',d=>d.k.c).style('opacity',d=>d.k.o||1);
+  if(opts.labels)gg.append('text').attr('x',d=>x(d.c)+xs(d.k.id)+xs.bandwidth()/2).attr('y',d=>d.v>=0?y(d.v)-4:y(d.v)+12).attr('text-anchor','middle').style('font-size','9px').style('fill',css('--fg')).text(d=>fmt(d.v,0));
+  bindTip(gg,d=>`<b>${d.c} · ${d.k.l}</b>${row(opts.metric,fmt(d.v,1)+' µg/m³')}${opts.extra?opts.extra(d):''}`);
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x)).selectAll('text').style('font-size','10px');g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5));
+  g.append('text').attr('transform','rotate(-90)').attr('x',-h/2).attr('y',-34).attr('text-anchor','middle').text(opts.ylab)}
+function drawBias(){const bands=['Buena ≤45','Aceptable 45–60','Mala 60–132','Muy mala >132'];
+  grouped('pBias',bands,(c,k)=>D.modelo.banda.find(r=>r.H===k.id&&r.banda===c).sesgo,{keys:[1,2,3].map(H=>({id:H,c:HC(H),l:`+${H} h`})),metric:'Sesgo medio',ylab:'Predicho − observado (µg/m³)',labels:true,extra:d=>row('Horas',D.modelo.banda.find(r=>r.H===d.k.id&&r.banda===d.c).n)});
+  legend('lgBias',[1,2,3].map(H=>({t:'sw',c:HC(H),l:`+${H} h`})).concat([{t:'txt',l:'Muy mala: sólo 72 horas en 2024'}]))}
+function drawChg(){const tipos=['estable (<10)','moderado (10–30)','fuerte (≥30)'];const keys=[];[1,2,3].forEach(H=>{keys.push({id:'m'+H,H,c:HC(H),l:`Modelo +${H} h`});keys.push({id:'p'+H,H,c:HC(H),o:.35,l:`Persistencia +${H} h`})});
+  grouped('pChg',tipos,(c,k)=>{const r=D.modelo.cambio.find(r=>r.H===k.H&&r.tipo_cambio===c);return k.id[0]==='m'?r.MAE_modelo:r.MAE_persistencia},{keys,metric:'MAE',ylab:'MAE (µg/m³)',extra:d=>row('Horas',D.modelo.cambio.find(r=>r.H===d.k.H&&r.tipo_cambio===d.c).n)});
+  legend('lgChg',[1,2,3].map(H=>({t:'sw',c:HC(H),l:`Modelo +${H} h`})).concat([{t:'sw',c:'var(--pers)',o:.6,l:'Tono claro = persistencia'}]))}
+function drawErrH(){const ser=[1,2,3].map(H=>({name:`+${H} h`,c:HC(H),v:d3.range(24).map(hr=>D.modelo.hora.find(r=>r.H===H&&r.hora===hr).MAE),w:2.2}));hourChart('pErrH',ser,{unit:'µg/m³',H:300});legend('lgErrH',[1,2,3].map(H=>({t:'ln',c:HC(H),l:`+${H} h`})))}
+
+/* =================== TABLERO =================== */
+const DS={i:idxOf(2024,12,31,20),fut:false};
+const PRESETS=[['Último dato (31 dic 20 h)',[2024,12,31,20]],['Navidad 2024 (24 dic 22 h)',[2024,12,24,22]],['Mañana de diciembre (12 dic 6 h)',[2024,12,12,6]],['Subida del 19 ene (19 h)',[2024,1,19,19]],['Día de lluvias (16 jul 8 h)',[2024,7,16,8]]];
+const selP=document.getElementById('presets');selP.innerHTML='<option value="">Elige un caso…</option>'+PRESETS.map((p,k)=>`<option value="${k}">${p[0]}</option>`).join('');
+selP.onchange=()=>{if(selP.value==='')return;const a=PRESETS[+selP.value][1];DS.i=idxOf(...a);syncCtl();drawDash()};
+const dDate=document.getElementById('dDate'),dHour=document.getElementById('dHour');
+function syncCtl(){const t=tOf(DS.i);dDate.value=t.toISOString().slice(0,10);dHour.value=t.getUTCHours();document.getElementById('dHourLab').textContent=fH(t)}
+function fromCtl(){const [Y,Mo,Dd]=dDate.value.split('-').map(Number);if(!Y)return;DS.i=Math.max(0,Math.min(N24-1,idxOf(Y,Mo,Dd,+dHour.value)));syncCtl();drawDash()}
+dDate.addEventListener('change',fromCtl);dHour.addEventListener('input',fromCtl);
+document.getElementById('dPrev').onclick=()=>{DS.i=Math.max(0,DS.i-1);syncCtl();drawDash()};document.getElementById('dNext').onclick=()=>{DS.i=Math.min(N24-1,DS.i+1);syncCtl();drawDash()};
+document.getElementById('dFut').onchange=e=>{DS.fut=e.target.checked;drawNow()};
+const lvl=v=>v==null?null:v<=45?0:v<=60?1:v<=132?2:3;
+function fc(H){const j=DS.i+H;if(j>=N24)return null;const ok=S24.obs[DS.i]!=null;return{H,j,t:tOf(j),p:ok?S24['p'+H][j]:null,lo:ok?S24['lo'+H][j]:null,hi:ok?S24['hi'+H][j]:null,obs:S24.obs[j]}}
+function drawDash(){const t=tOf(DS.i),mo=t.getUTCMonth()+1,hr=t.getUTCHours();const now=S24.obs[DS.i];const F=[1,2,3].map(fc);
+  const cl=H=>{const j=DS.i+H;const hh=tOf(j).getUTCHours(),mm=tOf(j).getUTCMonth()+1;return D.clim_hora[mm].med[hh]};
+  const kpi=(cls,badge,k,v,u,prev,col)=>`<div class="kpi ${cls}"><span>${badge}</span><span class="k">${k}</span><span class="v" style="${col?'color:'+col:''}">${v}<small>${u}</small></span><span class="prev">${prev}</span></div>`;
+  const B={o:'<span class="badge obs">Observado</span>',h:'<span class="badge his">Histórico</span>',p:'<span class="badge pre">Predicho</span>'};
+  let html=kpi('',B.o,`PM₁₀ medido a las ${fH(t)}`,fmt(now),now==null?'':'µg/m³',now==null?'sin dato en esa hora':`${CATS[lvl(now)]} (referencia horaria)`);
+  F.forEach(f=>{if(!f){html+=kpi('pred',B.p,'Fuera del periodo','—','','');return}
+    html+=kpi('pred',B.p,`Pronóstico +${f.H} h · ${fH(f.t)}`,fmt(f.p),f.p==null?'':'µg/m³',f.p==null?'sin dato de origen: no se pronostica':`intervalo 80 %: ${f.lo}–${f.hi}`,f.p!=null&&f.p>UMB?css('--badTxt'):null)});
+  html+=kpi('his',B.h,`Normal en ${MESL[mo-1]} a las ${fH(tOf(DS.i+1))}`,fmt(cl(1)),'µg/m³',`mediana de 10 años · promedio del mes ${fmt(D.climatologia[mo],0)}`);
+  const m1=M('prueba 2024',1,'Gradient boosting'),m3=M('prueba 2024',3,'Gradient boosting');
+  html+=kpi('his',B.h,'Error típico del modelo (2024)',`±${fmt(m1.MAE,0)}`,'µg/m³',`a +1 h · a +3 h: ±${fmt(m3.MAE,0)}`);
+  document.getElementById('kpis').innerHTML=html;
+  drawNow();drawRec(now,F);drawMon(mo);drawRisk(mo);drawPerf(mo)}
+function drawNow(){const W=760,H=340,{g,w,h}=frame('pNow',W,H,{l:44,r:14,t:14,b:30});const a=Math.max(0,DS.i-24),b=Math.min(N24-1,DS.i+3);const ii=d3.range(a,b+1);const x=d3.scaleUtc([tOf(a),tOf(DS.i+3)],[0,w]);
+  const F=[1,2,3].map(fc).filter(Boolean);const clim=ii.map(i=>{const t=tOf(i);const c=D.clim_hora[t.getUTCMonth()+1];return{i,med:c.med[t.getUTCHours()],p25:c.p25[t.getUTCHours()],p75:c.p75[t.getUTCHours()]}});
+  const ymax=d3.max([...ii.map(i=>S24.obs[i]||0),...F.map(f=>f.hi||0),...clim.map(c=>c.p75),UMB+10]);const y=d3.scaleLinear([0,ymax*1.08],[h,0]).nice();yGrid(g,y,w,5);
+  g.append('rect').attr('x',x(tOf(DS.i))).attr('width',w-x(tOf(DS.i))).attr('y',0).attr('height',h).style('fill','#fdf3e8');
+  g.append('path').datum(clim).attr('d',d3.area().x(c=>x(tOf(c.i))).y0(c=>y(c.p25)).y1(c=>y(c.p75)).curve(d3.curveMonotoneX)).style('fill',css('--hist')).style('opacity',.22);
+  g.append('path').datum(clim).attr('d',d3.line().x(c=>x(tOf(c.i))).y(c=>y(c.med)).curve(d3.curveMonotoneX)).style('fill','none').style('stroke',css('--hist')).style('stroke-width',1.5);
+  hline(g,w,y,UMB,`alerta ${UMB}`,css('--badTxt'),'start');
+  const past=ii.filter(i=>i<=DS.i);g.append('path').datum(past).attr('d',d3.line().defined(i=>S24.obs[i]!=null).x(i=>x(tOf(i))).y(i=>y(S24.obs[i]))).style('fill','none').style('stroke',css('--obs')).style('stroke-width',2.6);
+  past.filter(i=>S24.obs[i]!=null).forEach(i=>g.append('circle').attr('cx',x(tOf(i))).attr('cy',y(S24.obs[i])).attr('r',i===DS.i?5:2.2).style('fill',css('--obs')));
+  if(DS.fut){const fut=ii.filter(i=>i>=DS.i);g.append('path').datum(fut).attr('d',d3.line().defined(i=>S24.obs[i]!=null).x(i=>x(tOf(i))).y(i=>y(S24.obs[i]))).style('fill','none').style('stroke',css('--obs')).style('stroke-width',1.6).style('stroke-dasharray','2 3');
+    fut.filter(i=>i>DS.i&&S24.obs[i]!=null).forEach(i=>g.append('circle').attr('cx',x(tOf(i))).attr('cy',y(S24.obs[i])).attr('r',3.5).style('fill',css('--panel')).style('stroke',css('--obs')).style('stroke-width',1.5))}
+  const pf=F.filter(f=>f.p!=null);
+  if(pf.length&&S24.obs[DS.i]!=null){g.append('path').datum([{t:tOf(DS.i),p:S24.obs[DS.i]},...pf]).attr('d',d3.line().x(d=>x(d.t)).y(d=>y(d.p))).style('fill','none').style('stroke',css('--pred')).style('stroke-width',2.2).style('stroke-dasharray','6 3');
+    pf.forEach(f=>{const gg=g.append('g').datum(f);gg.append('line').attr('x1',x(f.t)).attr('x2',x(f.t)).attr('y1',y(f.lo)).attr('y2',y(Math.min(f.hi,y.domain()[1]))).style('stroke',HC(f.H)).style('stroke-width',6).style('opacity',.35).style('stroke-linecap','round');
+      gg.append('circle').attr('cx',x(f.t)).attr('cy',y(f.p)).attr('r',6).style('fill',HC(f.H)).style('stroke',css('--panel')).style('stroke-width',2);
+      gg.append('text').attr('x',x(f.t)).attr('y',y(Math.min(f.hi,y.domain()[1]))-6).attr('text-anchor','middle').style('fill',css('--fg')).style('font-weight',600).style('font-size','11px').text(f.p);
+      bindTip(gg,d=>`<b>Pronóstico +${d.H} h · ${fH(d.t)}</b>${row('Predicho',d.p+' µg/m³')}${row('Intervalo 80 %',`${d.lo}–${d.hi}`)}${DS.fut?row('Lo que se midió',d.obs==null?'sin dato':d.obs+' µg/m³'):''}`)})}
+  else g.append('text').attr('x',x(tOf(DS.i))+8).attr('y',20).style('fill',css('--badTxt')).text('Sin dato en la hora de consulta: no hay pronóstico');
+  g.append('line').attr('x1',x(tOf(DS.i))).attr('x2',x(tOf(DS.i))).attr('y1',0).attr('y2',h).style('stroke',css('--fg')).style('stroke-dasharray','3 3');
+  g.append('text').attr('x',x(tOf(DS.i))-6).attr('y',12).attr('text-anchor','end').style('fill',css('--fg')).text('ahora');
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).ticks(d3.utcHour.every(3)).tickFormat(fH));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5));
+  g.append('text').attr('transform','rotate(-90)').attr('x',-h/2).attr('y',-34).attr('text-anchor','middle').text('PM₁₀ (µg/m³)');
+  const hl=g.append('line').attr('y1',0).attr('y2',h).style('stroke',css('--fg')).style('opacity',0);
+  g.insert('rect',':first-child').attr('width',w).attr('height',h).style('fill','transparent').on('pointermove',ev=>{const i=Math.round(a+(d3.pointer(ev)[0]/w)*(DS.i+3-a));if(i>DS.i&&!DS.fut)return;const c=clim[i-a];hl.attr('x1',x(tOf(i))).attr('x2',x(tOf(i))).style('opacity',.3);showTip(`<b>${fD(tOf(i))} · ${fH(tOf(i))}</b>${row('Observado',S24.obs[i]==null?'sin dato':S24.obs[i]+' µg/m³')}${c?row('Normal (mediana 10 años)',fmt(c.med,0)):''}`,ev)}).on('pointerleave',()=>{hl.style('opacity',0);hideTip()});
+  document.getElementById('nowTitle').textContent=`${fD(tOf(DS.i))}, ${fH(tOf(DS.i))}`;
+  legend('lgNow',[{t:'ln',c:'var(--obs)',l:'Observado'},{t:'sw',c:'var(--hist)',o:.35,l:'Histórico: normal para el mes y la hora (P25–P75)'},{t:'ds',c:'var(--pred)',l:'Predicho +1, +2, +3 h (barra = intervalo 80 %)'},...(DS.fut?[{t:'dt',c:'var(--obs)',l:'Lo que pasó después'}]:[])])}
+function drawRec(now,F){const ps=F.filter(f=>f&&f.p!=null);const el=document.getElementById('rec');
+  if(!ps.length){el.innerHTML=`<div class="lvl"><i style="background:var(--none)"></i>Sin pronóstico</div><p style="margin-top:8px">No hay dato de PM₁₀ en la hora de consulta, así que el modelo no se usa. Revisar el equipo de medición o consultar la estación más cercana.</p>`;return}
+  const mx=Math.max(...ps.map(f=>f.p)),hiMx=Math.max(...ps.map(f=>f.hi)),k=lvl(mx);const fpk=ps.find(f=>f.p===mx);
+  const L=[{n:'Operación normal',c:'--good',a:['Terraza y entregas sin restricciones.','Mantener la extracción del asador y la limpieza de grasa de rutina.']},
+    {n:'Precaución',c:'--ok',a:['Avisar a clientes y personal sensibles (asma, niños, adultos mayores).','Revisar que la extracción del asador funcione bien y evitar humo innecesario.']},
+    {n:'Alerta',c:'--bad',a:['Mover a interior la atención de clientes sensibles y reducir el tiempo de espera afuera.','Programar las entregas en moto antes o después del pico.','Revisar filtros de la campana y no sumar humo evitable del asador.']},
+    {n:'Alerta alta',c:'--vbad',a:['Suspender el servicio en terraza durante el pico.','Reducir los recorridos de entrega y limitar el esfuerzo físico al aire libre.','Comunicar el aviso en redes y en el local.']}][k];
+  const crossing=k<2&&hiMx>UMB;
+  el.innerHTML=`<span class="badge pre">Basado en lo predicho</span><div class="lvl" style="margin-top:10px"><i style="background:var(${L.c})"></i>${L.n}</div>
+    <p style="margin-top:6px">El valor más alto de las próximas 3 horas sería <b>${mx} µg/m³</b> a las ${fH(fpk.t)} (+${fpk.H} h).${crossing?` <b>Ojo:</b> el intervalo llega a ${hiMx}, por arriba del umbral de ${UMB}.`:''}</p>
+    <ul>${L.a.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <p class="why">Regla del tablero: verde ≤ 45, amarillo ≤ 60, naranja ≤ 132, rojo &gt; 132 µg/m³ en la hora. Son referencias operativas del equipo, no la categoría oficial, que usa promedios de 12 horas.</p>`}
+function drawMon(mo){const W=560,H=230,{g,svg,w,h}=frame('pMon',W,H,{l:40,r:8,t:16,b:26});const mi=mo-1;const vals=YRS.map((yr,yi)=>({yr,v:D.mensual.valido[yi][mi]?D.mensual.media[yi][mi]:null,cov:D.cobertura.PM10[yi][mi]}));
+  const x=d3.scaleBand(YRS,[0,w]).padding(.22),y=d3.scaleLinear([0,Math.max(100,d3.max(vals,d=>d.v||0)*1.15)],[h,0]);yGrid(g,y,w,4);const hp=hatch(svg,'hm');
+  const gg=g.selectAll('g.b').data(vals).join('g');gg.append('rect').attr('x',d=>x(d.yr)).attr('width',x.bandwidth()).attr('y',d=>d.v==null?h-22:y(d.v)).attr('height',d=>d.v==null?22:h-y(d.v)).attr('rx',3).style('fill',d=>d.v==null?hp:d.yr===2024?css('--obs'):css('--hist')).style('opacity',d=>d.v==null?1:d.yr===2024?1:.75);
+  gg.append('text').attr('x',d=>x(d.yr)+x.bandwidth()/2).attr('y',d=>d.v==null?h-26:y(d.v)-4).attr('text-anchor','middle').style('font-size','10px').style('fill',css('--fg')).text(d=>d.v==null?'s/d':Math.round(d.v));
+  bindTip(gg,d=>`<b>${MESL[mi]} ${d.yr}</b>${d.v==null?'Mes no válido':row('Media PM₁₀',fmt(d.v,1)+' µg/m³')}${row('Cobertura',fmt(d.cov,0)+' %')}`);
+  hline(g,w,y,D.climatologia[mo],`promedio 10 años ${fmt(D.climatologia[mo],0)}`,css('--accent'),'end');
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).tickFormat(v=>String(v).slice(2)));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4));
+  const yi=YRS.indexOf(2024);const v24=D.mensual.valido[yi][mi]?D.mensual.media[yi][mi]:null;
+  document.getElementById('mTitle').textContent=v24==null?`${MESL[mi][0].toUpperCase()+MESL[mi].slice(1)}: 2024 sin cobertura suficiente`:`${MESL[mi][0].toUpperCase()+MESL[mi].slice(1)} de 2024: ${fmt(v24,0)} µg/m³, ${v24>D.climatologia[mo]?'arriba':'abajo'} del promedio de 10 años`;
+  legend('lgMon',[{t:'sw',c:'var(--obs)',l:'2024 (observado)'},{t:'sw',c:'var(--hist)',l:'Años anteriores (histórico)'},{t:'hx',l:'Mes no válido'}])}
+function drawRisk(mo){const c=D.clim_hora[mo];const t=tOf(DS.i);const d0=DS.i-t.getUTCHours();const day=d3.range(24).map(hh=>S24.obs[d0+hh]??null);
+  hourChart('pRisk',[{name:'Mediana 10 años',c:css('--hist'),v:c.med,lo:c.p25,hi:c.p75},{name:'Día elegido (observado)',c:css('--obs'),v:day,w:1.8}],{unit:'µg/m³',limit:UMB,limitLabel:`alerta ${UMB}`,H:230,mark:t.getUTCHours()});
+  const risk=d3.range(24).filter(hh=>c.p75[hh]>UMB);const grp=[];risk.forEach(hh=>{const l=grp[grp.length-1];if(l&&l[1]===hh-1)l[1]=hh;else grp.push([hh,hh])});
+  document.getElementById('rTitle').textContent=`Un día típico de ${MESL[mo-1]}`;
+  document.getElementById('riskTxt').innerHTML=grp.length?`<b>Horas de riesgo en ${MESL[mo-1]}:</b> ${grp.map(g=>`${g[0]}–${g[1]+1} h`).join(', ')} (uno de cada cuatro días pasa de ${UMB} µg/m³ a esas horas). Conviene programar la atención exterior y las entregas fuera de ese horario.`:`<b>En ${MESL[mo-1]} no hay horas de riesgo:</b> ni en uno de cada cuatro días se pasa de ${UMB} µg/m³ a ninguna hora.`;
+  legend('lgRisk',[{t:'ln',c:'var(--hist)',l:'Histórico: mediana y P25–P75'},{t:'ln',c:'var(--obs)',l:'Observado el día elegido'},{t:'ds',c:'var(--muted)',l:`Alerta ${UMB}`}])}
+function drawPerf(mo){const mm=D.modelo.mes.filter(r=>r.mes===mo);document.getElementById('perfTitle').textContent=`${MESL[mo-1][0].toUpperCase()+MESL[mo-1].slice(1)} de 2024`;
+  document.getElementById('perf').innerHTML=[1,2,3].map(H=>{const r=mm.find(x=>x.H===H);return `<div><span>+${H} h · error medio</span><b>±${fmt(r.MAE,1)}</b><span>${fmt(r.n)} horas · intervalo acertó ${fmt(r.cobertura80*100,0)} %</span></div>`}).join('');
+  const al=D.modelo.alertas.filter(a=>a.modelo==='Gradient boosting');
+  document.getElementById('perfNote').textContent=`En todo 2024 la alerta de ${UMB} µg/m³ detectó ${al.map(a=>`${fmt(a.POD*100,0)} % a +${a.H} h`).join(', ')} de las horas que sí la pasaron, con ${al.map(a=>fmt(a.FAR*100,0)+' %').join(', ')} de falsas alarmas.`}
+
+/* =================== navegación =================== */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;const cnt=document.getElementById('count');
+function upd(){const y=scrollY+innerHeight*.35;cur=slides.reduce((a,s,i)=>s.offsetTop<=y?i:a,0);cnt.textContent=`${cur+1} / ${slides.length} · ${slides[cur].dataset.name}`;document.getElementById('progress').style.width=(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100)+'%'}
+addEventListener('scroll',upd,{passive:true});
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:reduce?'auto':'smooth'})};
+document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+document.getElementById('present').onclick=async()=>{const r=document.documentElement;const on=!r.classList.contains('present');r.classList.toggle('present',on);document.getElementById('present').textContent=on?'Salir':'Presentar';
+  try{if(on&&r.requestFullscreen)await r.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}setTimeout(()=>go(cur),150)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.documentElement.classList.contains('present')){document.documentElement.classList.remove('present');document.getElementById('present').textContent='Presentar'}});
+document.getElementById('copyRepo').onclick=async e=>{const u=document.getElementById('repoUrl').textContent;try{await navigator.clipboard.writeText(u);e.target.textContent='Copiado'}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('repoUrl'));getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='Selecciona y copia'}setTimeout(()=>e.target.textContent='Copiar enlace',1800)};
+
+/* =================== render =================== */
+const all=[drawHero,drawCov,drawHeat,drawTrend,drawSeason,drawHour,drawDaily,drawFiestas,drawCat,drawMet,drawO3,drawTable,drawMet3,drawPred,drawScatter,drawBias,drawChg,drawErrH];
+all.forEach(f=>{try{f()}catch(e){console.error(f.name,e)}});syncCtl();try{drawDash()}catch(e){console.error('drawDash',e)}upd();
+})();
+</script>
+</body>
+</html>

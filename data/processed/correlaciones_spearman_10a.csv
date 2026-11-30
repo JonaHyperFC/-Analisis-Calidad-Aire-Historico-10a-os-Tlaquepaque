@@ -1,0 +1,28 @@
+﻿contaminante,variable,columna,temporada,rho,p,n,anios
+PM10,Viento,WS,todo el año,-0.2431,0.0,1938,2015-2024
+PM10,Viento,WS,temporada seca,-0.2451,0.0,1148,2015-2024
+PM10,Viento,WS,lluvias,-0.0749,0.0354,790,2015-2024
+PM10,Humedad,RH,todo el año,-0.4717,0.0,1613,2015-2023
+PM10,Humedad,RH,temporada seca,-0.0241,0.4337,1058,2015-2023
+PM10,Humedad,RH,lluvias,-0.3062,0.0,555,2015-2023
+PM10,Lluvia,PP,todo el año,-0.4466,0.0,936,2018-2024
+PM10,Lluvia,PP,temporada seca,0.0339,0.4343,533,2018-2024
+PM10,Lluvia,PP,lluvias,-0.2814,0.0,403,2018-2024
+PM10,Temperatura,ET,todo el año,0.0598,0.0451,1122,2015-2023
+PM10,Temperatura,ET,temporada seca,-0.0876,0.0241,662,2015-2023
+PM10,Temperatura,ET,lluvias,0.2501,0.0,460,2015-2019
+PM10,NO₂ (tráfico),NO2,todo el año,0.596,0.0,1153,2015-2024
+PM10,NO₂ (tráfico),NO2,temporada seca,0.4022,0.0,710,2015-2024
+PM10,NO₂ (tráfico),NO2,lluvias,0.5432,0.0,443,2015-2024
+PM10,CO (combustión),CO,todo el año,0.3335,0.0,1178,2015-2024
+PM10,CO (combustión),CO,temporada seca,0.1957,0.0,704,2015-2024
+PM10,CO (combustión),CO,lluvias,0.1357,0.0031,474,2015-2024
+O3,Temperatura,ET,todo el año,-0.1483,0.0,1689,2015-2023
+O3,Temperatura,ET,temporada seca,-0.1085,0.0007,962,2015-2023
+O3,Temperatura,ET,lluvias,-0.3243,0.0,727,2015-2020
+O3,Viento,WS,todo el año,-0.0964,0.0,2721,2015-2024
+O3,Viento,WS,temporada seca,-0.1462,0.0,1507,2015-2024
+O3,Viento,WS,lluvias,-0.0819,0.0043,1214,2015-2024
+O3,Humedad,RH,todo el año,-0.0559,0.0053,2485,2015-2023
+O3,Humedad,RH,temporada seca,-0.2629,0.0,1444,2015-2023
+O3,Humedad,RH,lluvias,0.0096,0.7576,1041,2015-2022
