@@ -1,0 +1,110 @@
+{
+ "remuestreo": [
+  {
+   "serie": "horaria",
+   "puntos_totales": 87672,
+   "puntos_validos": 57774,
+   "desv_est": 34.8
+  },
+  {
+   "serie": "diaria",
+   "puntos_totales": 3653,
+   "puntos_validos": 2407,
+   "desv_est": 22.2
+  },
+  {
+   "serie": "semanal",
+   "puntos_totales": 523,
+   "puntos_validos": 337,
+   "desv_est": 18.4
+  },
+  {
+   "serie": "mensual",
+   "puntos_totales": 120,
+   "puntos_validos": 75,
+   "desv_est": 17.0
+  }
+ ],
+ "picos": [
+  {
+   "ciclo": "12 h (semidiario)",
+   "periodo_h": 12.0,
+   "potencia": 0.0422,
+   "pct_varianza": 4.2179,
+   "veces_sobre_fondo": 585.3983,
+   "potencia_sintetica": 0.0575
+  },
+  {
+   "ciclo": "24 h (diario)",
+   "periodo_h": 24.0,
+   "potencia": 0.0027,
+   "pct_varianza": 0.266,
+   "veces_sobre_fondo": 36.9212,
+   "potencia_sintetica": 0.3484
+  },
+  {
+   "ciclo": "7 días (semanal)",
+   "periodo_h": 168.0,
+   "potencia": 0.0032,
+   "pct_varianza": 0.3192,
+   "veces_sobre_fondo": 44.3065,
+   "potencia_sintetica": 0.0129
+  },
+  {
+   "ciclo": "1 año (estacional)",
+   "periodo_h": 8766.0,
+   "potencia": 0.0866,
+   "pct_varianza": 8.6578,
+   "veces_sobre_fondo": 1201.5973,
+   "potencia_sintetica": 0.1873
+  }
+ ],
+ "fondo": 7.205231883617909e-05,
+ "var_lenta": 0.4598269640467946,
+ "var_diaria": 0.2987302376743084,
+ "horas_filtradas": 13394,
+ "amplitud_diaria_mes": {
+  "1": 35.7,
+  "2": 24.5,
+  "3": 18.4,
+  "4": 20.2,
+  "5": 23.9,
+  "6": 24.0,
+  "7": 15.5,
+  "8": 12.5,
+  "9": 10.7,
+  "10": 13.4,
+  "11": 34.6,
+  "12": 38.3
+ },
+ "potencia24_mes": {
+  "1": 0.053,
+  "2": 0.071,
+  "3": 0.107,
+  "4": 0.133,
+  "5": 0.061,
+  "6": 0.056,
+  "7": 0.127,
+  "8": 0.147,
+  "9": 0.043,
+  "10": 0.039,
+  "11": 0.059,
+  "12": 0.073
+ },
+ "potencia12_mes": {
+  "1": 0.015,
+  "2": 0.03,
+  "3": 0.026,
+  "4": 0.019,
+  "5": 0.019,
+  "6": 0.012,
+  "7": 0.007,
+  "8": 0.011,
+  "9": 0.013,
+  "10": 0.014,
+  "11": 0.012,
+  "12": 0.014
+ },
+ "ventanas_validas": 148,
+ "ventanas_totales": 242
+}

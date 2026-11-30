@@ -1,0 +1,5 @@
+﻿ciclo,periodo_h,potencia,pct_varianza,veces_sobre_fondo,potencia_sintetica
+12 h (semidiario),12.0,0.0422,4.2179,585.3983,0.0575
+24 h (diario),24.0,0.0027,0.266,36.9212,0.3484
+7 días (semanal),168.0,0.0032,0.3192,44.3065,0.0129
+1 año (estacional),8766.0,0.0866,8.6578,1201.5973,0.1873

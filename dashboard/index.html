@@ -80,7 +80,7 @@ html.present{scroll-snap-type:y mandatory}
 .obj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px;margin-top:30px;padding:0;counter-reset:o}
 .obj li{list-style:none;display:grid;grid-template-columns:34px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line);counter-increment:o}
 .obj li::before{content:counter(o,decimal-leading-zero);font-family:var(--f-mono);font-size:.8rem;color:var(--accent);padding-top:3px}
-.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
 .step{padding:22px 18px 18px 0;border-top:2px solid var(--line);position:relative}
 .step::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
 .step .file{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);overflow-wrap:anywhere}
@@ -275,11 +275,12 @@ footer{padding-block:40px;color:var(--faint);font-size:.82rem}
 <!-- ===================== DATOS ===================== -->
 <section class="slide" id="datos" data-name="Datos"><div class="wrap">
   <div class="slide-head"><span class="idx">03</span><h2>Datos y reglas: un mes sin datos no es un mes limpio</h2>
-    <p class="lede">87,672 horas de diez archivos anuales de SEMADET. Cinco scripts que se ejecutan en orden. Ningún dato se rellena ni se borra.</p></div>
+    <p class="lede">87,672 horas de diez archivos anuales de SEMADET. Seis scripts que se ejecutan en orden. Ningún dato se rellena ni se borra.</p></div>
   <div class="pipe">
     <div class="step"><span class="file">01_preparacion.py</span><h3>Extraer y revisar</h3><ul><li>Filtra TLA de 10 archivos</li><li>Malla horaria completa</li><li>Marca 1,887 atípicos</li></ul></div>
     <div class="step"><span class="file">pipeline_aire.py</span><h3>Índice NOM-172</h3><ul><li>El mismo del Sprint 2</li><li>PM diario con ≥ 18 h</li><li>O₃ diario = máximo</li></ul></div>
     <div class="step"><span class="file">02_historico.py</span><h3>Diez años</h3><ul><li>Cobertura y validez</li><li>Tendencia y estacionalidad</li><li>Eventos y meteorología</li></ul></div>
+    <div class="step"><span class="file">05_senales.py</span><h3>Señal</h3><ul><li>Remuestreo con reglas de validez</li><li>Espectro y tiempo-frecuencia</li><li>Filtros Butterworth</li></ul></div>
     <div class="step"><span class="file">03_modelo.py</span><h3>Predecir</h3><ul><li>+1, +2 y +3 horas</li><li>Valida en 2023</li><li>Prueba en 2024</li></ul></div>
     <div class="step"><span class="file">04_exportar_tablero.py</span><h3>Comunicar</h3><ul><li>Datos del tablero</li><li>Esta página</li></ul></div>
   </div>
@@ -335,6 +336,16 @@ footer{padding-block:40px;color:var(--faint);font-size:.82rem}
       <div class="seg tiny" id="metSeg" role="group" aria-label="Temporada"><button data-v="todo el año" aria-pressed="true">Todo el año</button><button data-v="temporada seca" aria-pressed="false">Secas</button><button data-v="lluvias" aria-pressed="false">Lluvias</button></div></header>
       <div class="legend" id="lgMet"></div><div class="plot" id="pMet"></div><div class="plot" id="pWind" style="margin-top:8px"></div>
       <p class="takeaway">El PM₁₀ sube con el NO₂ (ρ = +0.60), una señal del tráfico, y baja con el viento: los días con menos de 1.5 m/s tienen mediana de 59 µg/m³ y los de más de 4 m/s, 33. La humedad y la lluvia parecen fuertes todo el año (ρ ≈ −0.46), pero dentro de cada temporada su efecto es menor.</p></figure>
+  </div>
+
+
+  <div class="grid2" style="margin-top:22px">
+    <figure class="fig" id="fSpec" style="margin:0"><header><div class="t"><span class="tag">ANÁLISIS DE SEÑAL</span><h3>¿Qué ritmos se repiten en el PM₁₀?</h3><p class="sub">Periodograma de Lomb-Scargle de la serie horaria 2015–2024, sin rellenar huecos · escala logarítmica de periodos</p></div></header>
+      <div class="plot" id="pSpec"></div>
+      <p class="takeaway">Los dos ritmos dominantes son el anual (8.7 % de la varianza) y el de 12 h (4.2 %), que aparece porque el día tiene dos picos, a las 8 h y a las 21 h. El ciclo semanal es débil (0.3 %).</p></figure>
+    <figure class="fig" id="fAmp" style="margin:0"><header><div class="t"><span class="tag">FILTRADO</span><h3>El ciclo diario es más de tres veces más fuerte en invierno</h3><p class="sub">Amplitud del componente de 10–30 h (filtro Butterworth pasa banda, fase cero) por mes, µg/m³</p></div></header>
+      <div class="plot" id="pAmp"></div>
+      <p class="takeaway">En diciembre el PM₁₀ sube y baja ±38 µg/m³ dentro del día; en septiembre sólo ±11. Por eso el modelo usa la hora, el mes y los rezagos de 12 y 24 h.</p></figure>
   </div>
 
   <figure class="fig" id="fO3" style="margin-top:22px"><header><div class="t"><span class="tag">CALIDAD DEL DATO</span><h3>El O₃ cambia de golpe en 2017: no se puede sostener una tendencia de 10 años</h3><p class="sub">Promedio mensual del máximo horario diario de O₃ (meses válidos)</p></div></header>
@@ -715,6 +726,26 @@ function drawO3(){const W=1000,H=250,{g,w,h}=frame('pO3',W,H,{l:44,r:10,t:16,b:2
   legend('lgO3',[{t:'ln',c:'#2c7893',l:'O₃, promedio mensual del máximo horario (ppb)'},{t:'sw',c:'var(--bg2)',l:'Antes del cambio de nivel'},{t:'txt',l:'Huecos = meses no válidos'}])}
 
 /* =================== RESULTADOS =================== */
+function drawSpec(){const P=D.senales.picos,E=D.senales.espectro.filter(r=>r.periodo_h>=6).concat(P.map(r=>({periodo_h:r.periodo_h,potencia:r.potencia}))).sort((a,b)=>a.periodo_h-b.periodo_h);const W=560,H=300,{g,w,h}=frame('pSpec',W,H,{l:46,r:10,t:22,b:36});
+  const x=d3.scaleLog([6,d3.max(E,r=>r.periodo_h)],[0,w]),y=d3.scaleLinear([0,d3.max(E,r=>r.potencia)*1.12],[h,0]);yGrid(g,y,w,4);
+  g.append('path').datum(E).attr('d',d3.line().x(r=>x(r.periodo_h)).y(r=>y(r.potencia))).style('fill','none').style('stroke',css('--obs')).style('stroke-width',2);
+  const tv=[12,24,168,720,8766],tl={12:'12 h',24:'24 h',168:'7 d',720:'30 d',8766:'1 año'};
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).tickValues(tv).tickFormat(v=>tl[v]));
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4));
+  g.append('text').attr('x',-34).attr('y',-8).style('font-size','10px').text('Potencia normalizada');
+  const pk=g.selectAll('g.pk').data(P).join('g').attr('class','pk').attr('transform',r=>`translate(${x(r.periodo_h)},${y(r.potencia)})`);
+  pk.append('circle').attr('r',5).style('fill',css('--pred')).style('stroke',css('--panel')).style('stroke-width',2);
+  pk.append('text').attr('x',r=>r.periodo_h>1000?-8:8).attr('y',-8).attr('text-anchor',r=>r.periodo_h>1000?'end':'start').style('font-size','11px').text(r=>`${r.ciclo.split(' (')[0]} · ${r.pct_varianza.toFixed(1)} %`).style('fill',r=>r.pct_varianza>1?null:css('--muted'));
+  pk.append('circle').attr('r',14).style('fill','transparent');
+  bindTip(pk,r=>`<b>${r.ciclo}</b><br>${r.pct_varianza.toFixed(2)} % de la varianza<br>${Math.round(r.veces_sobre_fondo)} veces el fondo`)}
+function drawAmp(){const A=d3.range(1,13).map(m=>({m,v:D.senales.amplitud_diaria_mes[m]}));const W=560,H=300,{g,w,h}=frame('pAmp',W,H,{l:40,r:8,t:22,b:30});
+  const x=d3.scaleBand(d3.range(1,13),[0,w]).padding(.25),y=d3.scaleLinear([0,45],[h,0]);yGrid(g,y,w,5);
+  const seca=m=>m<=5||m>=11;
+  const b=g.selectAll('rect.b').data(A).join('rect').attr('class','b').attr('x',r=>x(r.m)).attr('width',x.bandwidth()).attr('y',r=>y(r.v)).attr('height',r=>h-y(r.v)).attr('rx',4).style('fill',r=>seca(r.m)?css('--pred'):css('--ridge'));
+  g.selectAll('text.v').data(A.filter(r=>r.v>=30||r.m===9)).join('text').attr('class','v').attr('x',r=>x(r.m)+x.bandwidth()/2).attr('y',r=>y(r.v)-5).attr('text-anchor','middle').style('font-size','11px').text(r=>r.v.toFixed(0));
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${h})`).call(d3.axisBottom(x).tickFormat(m=>MES[m-1][0]));g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5));
+  g.append('text').attr('x',w).attr('y',-8).attr('text-anchor','end').style('font-size','10px').text('naranja = secas · azul = lluvias');
+  bindTip(b,r=>`<b>${MESL[r.m-1]}</b><br>amplitud ±${r.v} µg/m³`)}
 function drawTable(){const mods=['Gradient boosting','Ridge (lineal)','Persistencia'];let html='<thead><tr><th>Horizonte</th><th>Modelo</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">R²</th><th class="n">Horas</th></tr></thead><tbody>';
   [1,2,3].forEach(H=>mods.forEach((mo,k)=>{const r=M('prueba 2024',H,mo);html+=`<tr class="${k===0?'best':''}">${k===0?`<td rowspan="3"><b>+${H} hora${H>1?'s':''}</b></td>`:''}<td>${k===0?'<b>'+mo+'</b>':mo}</td><td class="n">${fmt(r.MAE,1)}</td><td class="n">${fmt(r.RMSE,1)}</td><td class="n">${fmt(r.R2,2)}</td><td class="n">${fmt(r.n)}</td></tr>`}));
   document.getElementById('tMet').innerHTML=html+'</tbody>'}
@@ -878,7 +909,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 document.getElementById('copyRepo').onclick=async e=>{const u=document.getElementById('repoUrl').textContent;try{await navigator.clipboard.writeText(u);e.target.textContent='Copiado'}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('repoUrl'));getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='Selecciona y copia'}setTimeout(()=>e.target.textContent='Copiar enlace',1800)};
 
 /* =================== render =================== */
-const all=[drawHero,drawCov,drawHeat,drawTrend,drawSeason,drawHour,drawDaily,drawFiestas,drawCat,drawMet,drawO3,drawTable,drawMet3,drawPred,drawScatter,drawBias,drawChg,drawErrH];
+const all=[drawHero,drawCov,drawHeat,drawTrend,drawSeason,drawHour,drawDaily,drawFiestas,drawCat,drawMet,drawO3,drawSpec,drawAmp,drawTable,drawMet3,drawPred,drawScatter,drawBias,drawChg,drawErrH];
 all.forEach(f=>{try{f()}catch(e){console.error(f.name,e)}});syncCtl();try{drawDash()}catch(e){console.error('drawDash',e)}upd();
 })();
 </script>

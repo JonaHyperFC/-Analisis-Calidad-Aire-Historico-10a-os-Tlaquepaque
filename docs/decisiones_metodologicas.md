@@ -26,6 +26,16 @@ Registro de las decisiones del Sprint 3. Las reglas 1 a 9 vienen de los Sprints 
 17. **Lluvia:** se excluyen 2017 (0 mm en todo el año) y 2023 (36 mm). En 2015 y 2016 no hay dato.
 18. **Fiestas decembrinas:** se compara el máximo horario de la madrugada (0-6 h, con al menos 5 de 7 horas) del 25 de diciembre y del 1 de enero contra la mediana de las demás madrugadas de diciembre y enero del mismo invierno que pertenecen a meses válidos.
 
+## Análisis de señal (apoyo: Core Signal Processing Techniques in MATLAB)
+
+Las técnicas de la ruta de MATLAB Academy se implementaron en Python con SciPy (`src/05_senales.py`) respetando las reglas anteriores.
+
+- **Remuestreo:** diario con al menos 18 h, semanal con al menos 5 días válidos y mensual con al menos 75 % de días válidos. Un periodo que no cumple queda vacío; no se interpola.
+- **Espectro:** periodograma de Lomb-Scargle, que acepta muestreo irregular, en lugar de FFT, que exigiría rellenar huecos. Se calcula sobre la serie horaria centrada, para periodos de 4 h a 400 días. Se valida con una señal sintética de ciclos conocidos con los mismos huecos.
+- **Tiempo-frecuencia:** periodogramas en ventanas de 30 días desplazadas cada 15 días. Una ventana se calcula sólo si tiene al menos 75 % de horas válidas (148 de 242).
+- **Filtros:** Butterworth pasa-bajas (orden 4, > 48 h) y pasa-banda (orden 3, 10-30 h), aplicados con `filtfilt` (fase cero) sólo en tramos continuos de al menos 30 días (720 h), para no filtrar a través de huecos.
+- **Uso:** los resultados son descriptivos y justifican las variables del modelo (hora del día, rezagos de hasta 24 h, mes, día de la semana); no modifican los datos de entrada del modelo.
+
 ## Modelo predictivo
 
 19. **Objetivo:** PM10 horario a +1, +2 y +3 horas. Estrategia directa: un modelo por horizonte.

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sprint 3. Análisis histórico y modelo predictivo de la calidad del aire en Tlaquepaque</title>
+<style>
+@page{size:Letter;margin:2.5cm 2.5cm 2.5cm 2.5cm}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:12pt;line-height:1.5;color:#000;margin:0}
+p{margin:0 0 12pt;text-align:justify;hyphens:auto}
+h1,h2,h3{font-family:Arial,"Liberation Sans",sans-serif;color:#000;line-height:1.3}
+h2{font-size:14pt;font-weight:700;margin:0 0 12pt;break-after:avoid}
+h3{font-size:12pt;font-weight:700;margin:18pt 0 8pt;break-after:avoid}
+ul,ol{margin:0 0 12pt;padding-left:26pt}
+li{margin:0 0 6pt;text-align:justify}
+.sec{break-before:page}
+em,i{font-style:italic}
+sub{font-size:70%;line-height:0}
+sup{font-size:70%;line-height:0}
+/* portada (formato del Sprint 2) */
+.portada{text-align:center;line-height:1.3;height:22.4cm;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.portada .u{font-size:20pt;font-weight:700;margin-top:4pt}
+.portada .c{font-size:15pt;font-weight:700;margin-top:14pt}
+.portada .d{font-size:13pt;margin-top:12pt}
+.portada img{width:3.3cm;margin:14pt 0 12pt}
+.portada .t{font-size:14pt;font-weight:700;margin:6pt 1cm 0;line-height:1.35}
+.portada .l{font-size:13pt;margin-top:13pt}
+.portada .b{font-size:13pt;font-weight:700}
+.portada .n{font-size:13pt}
+.portada .f{margin-top:auto;font-size:12pt}
+/* índices */
+.toc{font-size:10.5pt;line-height:1.2}
+.toc div{display:flex;align-items:baseline;gap:4pt;margin:0 0 1.5pt}
+.toc div .tx{flex:0 1 auto}
+.toc div .dots{flex:1 1 auto;border-bottom:1px dotted #555;transform:translateY(-4pt);min-width:12pt}
+.toc div .pg{flex:none;min-width:18pt;text-align:right}
+.toc .n2{padding-left:22pt}
+.toc .fig,.toc .tab{font-size:10pt}
+/* figuras y tablas (APA 7) */
+figure{margin:6pt 0 16pt;break-inside:avoid}
+.fn,.tn{font-weight:700;margin:0;text-align:left;line-height:1.3}
+.ft,.tt{font-style:italic;margin:0 0 6pt;text-align:left;line-height:1.3}
+figure img{width:100%;display:block;margin:4pt auto 0}
+.nota{font-size:10pt;line-height:1.3;margin:6pt 0 0;text-align:justify}
+.nota i{font-style:italic}
+.tabla{margin:6pt 0 16pt;break-inside:avoid}
+table{border-collapse:collapse;width:100%;font-size:10pt;line-height:1.3}
+th,td{padding:4pt 6pt;text-align:left;vertical-align:top}
+thead th{border-top:1.2px solid #000;border-bottom:1px solid #000;font-weight:700}
+tbody tr:last-child td{border-bottom:1.2px solid #000}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.n{text-align:right}
+td{overflow-wrap:break-word}
+td.mono{word-break:break-all}
+.formula{text-align:center;font-family:"Times New Roman","Liberation Serif",serif;font-size:12.5pt;margin:4pt 0 10pt}
+.mono{font-family:"Courier New","Liberation Mono",monospace;font-size:10.5pt}
+.bloque{font-family:"Courier New","Liberation Mono",monospace;font-size:10pt;line-height:1.4;border:1px solid #999;padding:8pt 10pt;margin:0 0 12pt}
+.refs p{padding-left:36pt;text-indent:-36pt;text-align:left;margin-bottom:10pt}
+.marker{position:absolute;left:0;font-size:1px;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ======================= PORTADA ======================= -->
+<section class="portada">
+  <div class="u">Universidad de Guadalajara</div>
+  <div class="c">Centro Universitario de Ciencias Exactas e Ingenierías</div>
+  <div class="d">Departamento de Ciencias Computacionales</div>
+  <img src="escudo_udg.png" alt="Escudo de la Universidad de Guadalajara">
+  <div class="t">“Sprint 3. Análisis histórico y modelo predictivo de la calidad del aire en Tlaquepaque (2015-2024)”</div>
+  <div class="l">Para la materia:</div>
+  <div class="b">Análisis y Visualización de la Información – 26B</div>
+  <div class="l">Presenta</div>
+  <div class="b">Jonathan Emmanuel Alcantar López</div><div class="n">220533188</div>
+  <div class="b">Ana Yoseline Acosta Arreola</div><div class="n">218682273</div>
+  <div class="b">Eduardo Yoab Venegas García</div><div class="n">219883345</div>
+  <div class="l">Carrera</div>
+  <div class="b">Ingeniería Informática</div>
+  <div class="l">Profesor:</div>
+  <div class="b">MC. Nayeli Areli Pérez Padilla</div>
+  <div class="f">Guadalajara, Jalisco, México; 30 de noviembre de 2026</div>
+</section>
+
+<!-- ======================= ÍNDICES ======================= -->
+<section class="sec">
+  <h2 style="text-align:center">Índice general</h2>
+  <div class="toc" id="tocH"></div>
+</section>
+<section class="sec">
+  <h2 style="text-align:center">Índice de figuras</h2>
+  <div class="toc" id="tocF"></div>
+  <h2 style="text-align:center;margin-top:24pt">Índice de tablas</h2>
+  <div class="toc" id="tocT"></div>
+</section>
+
+<!-- ======================= 1. INTRODUCCIÓN ======================= -->
+<section class="sec">
+<h2 data-toc="1">1. Introducción</h2>
+<p>La calidad del aire es un tema de salud pública y de gestión ambiental. En México, el Índice AIRE Y SALUD establecido en la NOM-172-SEMARNAT-2023 traduce las concentraciones de los contaminantes criterio en cinco categorías, de <em>Buena</em> a <em>Extremadamente mala</em>, con el fin de comunicar a la población el nivel de riesgo y las recomendaciones correspondientes (Secretaría de Medio Ambiente y Recursos Naturales [SEMARNAT], 2024).</p>
+<p>El presente documento corresponde al Sprint 3 y cierre del proyecto. En el Sprint 1 se construyó un procedimiento en Python para calcular el índice en la estación Tlaquepaque (TLA) durante marzo de 2024 (Equipo 4, 2026a). En el Sprint 2 el procedimiento se amplió a los años 2023 y 2024 y se encontró que, en los meses con cobertura suficiente, la concentración de partículas PM<sub>10</sub> fue menor en 2024 (Alcantar López et al., 2026). En este sprint se amplía el análisis a diez años de registros (2015-2024) y se utiliza ese historial para desarrollar y evaluar un modelo que predice la concentración de PM<sub>10</sub> una, dos y tres horas hacia adelante.</p>
+<p>La audiencia de los resultados es la agencia del equipo, Pollos Asados El ING, un establecimiento de comida ubicado cerca de la estación TLA. Para esta audiencia, conocer el comportamiento histórico y el estado esperado del aire en las horas siguientes es útil para programar la atención en el exterior, las entregas a domicilio y el manejo del humo del asador. Los datos de la estación describen el aire exterior de la zona y no permiten atribuir las concentraciones a una fuente en particular.</p>
+<h3 data-toc="2">1.1 Objetivo general</h3>
+<p>Analizar el comportamiento histórico de la estación TLA para identificar tendencias, patrones, variaciones y periodos atípicos, y utilizar esta información para desarrollar y evaluar un modelo capaz de predecir la concentración de un contaminante a +1, +2 y +3 horas.</p>
+<h3 data-toc="2">1.2 Objetivos específicos</h3>
+<ul>
+<li>Integrar diez años de registros de la estación TLA aplicando los criterios de limpieza y validez de los Sprints 1 y 2.</li>
+<li>Evaluar la disponibilidad, la ausencia y la discontinuidad de los datos antes de realizar comparaciones.</li>
+<li>Identificar la tendencia de largo plazo, el comportamiento anual y estacional, los meses críticos y los años o eventos atípicos.</li>
+<li>Describir los cambios en las concentraciones y en las categorías del índice, así como su relación con las variables meteorológicas.</li>
+<li>Seleccionar un contaminante y un modelo predictivo, y justificar la elección frente a otras alternativas.</li>
+<li>Evaluar el modelo con MAE, RMSE y R² en cada horizonte y explicar su confiabilidad.</li>
+<li>Visualizar los aciertos, las sobreestimaciones, las subestimaciones y las dificultades del modelo ante cambios importantes.</li>
+<li>Integrar los resultados de los tres sprints en un dashboard final para la agencia y documentar el procedimiento para su reproducción.</li>
+</ul>
+<h3 data-toc="2">1.3 Preguntas guía</h3>
+<ol>
+<li>¿Qué patrones históricos presenta la estación y qué información puede utilizarse para estimar su comportamiento futuro?</li>
+<li>¿Puede un modelo predictivo anticipar el comportamiento de un contaminante y cómo puede comunicarse visualmente esa predicción?</li>
+</ol>
+
+<!-- ======================= 2. DATOS Y METODOLOGÍA ======================= -->
+<h2 data-toc="1" style="margin-top:24pt">2. Datos y metodología</h2>
+<h3 data-toc="2">2.1 Fuente y descripción de los datos</h3>
+<p>Los datos provienen del sistema de consulta de datos históricos de calidad del aire del Gobierno del Estado de Jalisco (Secretaría de Medio Ambiente y Desarrollo Territorial [SEMADET], s.f.). Se emplearon diez archivos anuales, de <span class="mono">BD_2015.xlsx</span> a <span class="mono">BD_2024.xlsx</span>; cada uno contiene una hoja con los registros horarios de todas las estaciones de la red y otra con la descripción de las estaciones, los parámetros y sus unidades.</p>
+<p>La estación TLA se ubica en Constitución 159, colonia Centro, San Pedro Tlaquepaque (20.6409° N, 103.3125° O; 1,622 m s. n. m.). Según el año, registra ozono (O<sub>3</sub>, en ppm), partículas PM<sub>10</sub> y PM<sub>2.5</sub> (µg/m³), dióxido de nitrógeno (NO<sub>2</sub>), monóxido de carbono (CO), dióxido de azufre (SO<sub>2</sub>) y las variables meteorológicas de velocidad y dirección del viento, humedad relativa, temperatura y precipitación. Cada archivo contiene exactamente un registro por hora para TLA (8,760 u 8,784 en los años bisiestos), sin horas duplicadas ni valores de texto en las columnas numéricas; en total se analizaron 87,672 horas y 3,653 días.</p>
+<h3 data-toc="2">2.2 Preparación y procesamiento</h3>
+<p>El procesamiento se realizó con seis programas en Python que se ejecutan en orden (Tabla 1). El programa que calcula los indicadores del índice es el mismo del Sprint 2, sin cambios en su lógica; únicamente se amplió el periodo de entrada. Como verificación, los resultados de 2023 y 2024 obtenidos en este sprint son idénticos a los del Sprint 2 (cero diferencias en los 731 días y en todas las horas de ambos años).</p>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 1</p><p class="tt">Programas del procedimiento y sus salidas principales</p>
+<table><thead><tr><th style="width:27%">Programa</th><th>Función</th><th style="width:30%">Salidas principales</th></tr></thead><tbody>
+<tr><td class="mono">01_preparacion.py</td><td>Filtra la estación TLA de los diez archivos, arma la malla horaria completa, calcula la cobertura y marca valores atípicos.</td><td>Serie horaria 2015-2024; cobertura; registro de atípicos</td></tr>
+<tr><td class="mono">pipeline_aire.py</td><td>Calcula los indicadores y las categorías del índice (mismo programa del Sprint 2).</td><td>Indicadores horarios, diarios y mensuales</td></tr>
+<tr><td class="mono">02_historico.py</td><td>Analiza validez, tendencia, estacionalidad, eventos, categorías, ciclos y meteorología.</td><td>Figuras 1 a 10 y tablas de resultados</td></tr>
+<tr><td class="mono">05_senales.py</td><td>Remuestrea la serie con las reglas de validez y aplica análisis espectral, de tiempo-frecuencia y filtros digitales.</td><td>Figuras 11 a 14 y tabla de ciclos</td></tr>
+<tr><td class="mono">03_modelo.py</td><td>Construye las variables, ajusta, valida y prueba el modelo y analiza el error.</td><td>Métricas, predicciones de 2024, figuras 15 a 20</td></tr>
+<tr><td class="mono">04_exportar_tablero.py</td><td>Prepara los datos del dashboard.</td><td>Archivo de datos del dashboard</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Elaboración propia.</p></div>
+
+<h3 data-toc="2">2.3 Criterios de validez y aplicación de la NOM-172-SEMARNAT-2023</h3>
+<p>Los criterios de validez se aplicaron en tres niveles, de lo particular a lo general:</p>
+<ol>
+<li><strong>Hora.</strong> Se utilizó el promedio horario publicado por SEMADET. La norma exige que el promedio horario se calcule con al menos 75 % de los registros de la hora (SEMARNAT, 2024, numeral 5.2.5.1); los archivos históricos sólo contienen promedios horarios, por lo que ese criterio no puede verificarse y se asume cumplido por la fuente.</li>
+<li><strong>Día.</strong> El promedio de 24 horas de PM<sub>10</sub> y PM<sub>2.5</sub> se considera válido sólo con al menos 75 % de los promedios horarios, es decir, 18 horas (SEMARNAT, 2024, numeral 5.2.5.4). Para el O<sub>3</sub>, el indicador diario es el máximo de los promedios horarios, ya que la norma vigente comunica el índice de ozono con el promedio de una hora (SEMARNAT, 2024).</li>
+<li><strong>Mes.</strong> Un mes es válido para un contaminante cuando al menos 75 % de sus días tiene indicador diario válido. Este criterio, definido por el equipo en el Sprint 2, aplica a la escala mensual la misma proporción de suficiencia que la norma establece para el día. En este sprint se aplicó a <em>todo</em> resumen mensual, anual o por hora del día: los meses que no lo cumplen se muestran en gris en las figuras y no se incluyen en promedios, tendencias, ciclos, distribuciones de categorías ni correlaciones.</li>
+</ol>
+<p>Las categorías se asignaron con los intervalos de la etapa vigente a partir de enero de 2024 (Tabla 2), aplicados también a los años anteriores para poder compararlos. La norma calcula el índice horario de partículas con un promedio móvil ponderado de 12 horas, que requiere datos en al menos dos de las tres horas más recientes (SEMARNAT, 2024, numeral 5.2.5.3). Para resumir cada día, el proyecto utiliza desde el Sprint 1 la categoría que corresponde al promedio de 24 horas con al menos 18 horas; por lo tanto, la categoría diaria que se presenta es un resumen del día y no sustituye al índice horario oficial.</p>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 2</p><p class="tt">Intervalos del Índice AIRE Y SALUD utilizados en el análisis</p>
+<table><thead><tr><th>Categoría</th><th>Riesgo</th><th class="n">PM<sub>10</sub> (µg/m³)</th><th class="n">PM<sub>2.5</sub> (µg/m³)</th><th class="n">O<sub>3</sub> 1 h (ppm)</th></tr></thead><tbody>
+<tr><td>Buena</td><td>Bajo</td><td class="n">≤ 45</td><td class="n">≤ 15</td><td class="n">≤ 0.058</td></tr>
+<tr><td>Aceptable</td><td>Moderado</td><td class="n">&gt; 45 a 60</td><td class="n">&gt; 15 a 33</td><td class="n">&gt; 0.058 a 0.090</td></tr>
+<tr><td>Mala</td><td>Alto</td><td class="n">&gt; 60 a 132</td><td class="n">&gt; 33 a 79</td><td class="n">&gt; 0.090 a 0.135</td></tr>
+<tr><td>Muy mala</td><td>Muy alto</td><td class="n">&gt; 132 a 213</td><td class="n">&gt; 79 a 130</td><td class="n">&gt; 0.135 a 0.175</td></tr>
+<tr><td>Extremadamente mala</td><td>Extremadamente alto</td><td class="n">&gt; 213</td><td class="n">&gt; 130</td><td class="n">&gt; 0.175</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Intervalos de partículas de la etapa vigente a partir de enero de 2024 y de ozono para el promedio de una hora. Adaptado de la NOM-172-SEMARNAT-2023 (SEMARNAT, 2024, tablas 4, 5 y 6).</p></div>
+<p>Además, se conservaron los criterios de limpieza de los sprints anteriores: los datos faltantes no se rellenan ni se interpolan, y los valores atípicos se marcan sin eliminarse. En los diez años se registraron 1,887 marcas: 1,630 horas con PM<sub>2.5</sub> mayor que PM<sub>10</sub>, 127 rachas de ocho horas o más con el mismo valor (115 de ellas de O<sub>3</sub>), 105 picos aislados (43 de PM<sub>10</sub> y 60 de viento) y 25 direcciones de viento fuera de rango.</p>
+
+<h3 data-toc="2">2.4 Correcciones integradas en este sprint</h3>
+<p>La revisión de diez años permitió detectar problemas de calidad que no eran visibles con uno o dos años. Se integraron las siguientes correcciones:</p>
+<ul>
+<li><strong>Humedad relativa.</strong> En los meses con funcionamiento normal, la diferencia entre los percentiles 5 y 95 de la humedad horaria es de 34 a 68 puntos. De agosto a diciembre de 2023 y en todos los meses de 2024 con dato, esa diferencia es de 1 a 19 puntos y el sensor registra casi siempre entre 36 % y 40 %. Se excluyeron los meses con un rango menor de 25 puntos. Esta corrección implica que las asociaciones con humedad reportadas en el Sprint 2 para la segunda mitad de 2023 y para 2024 no son confiables.</li>
+<li><strong>Precipitación.</strong> Además de 2023 (36 mm en el año, ya excluido en el Sprint 2), se excluyó 2017, que registra 0 mm durante todo el año.</li>
+<li><strong>Representatividad anual.</strong> Un año que sólo tiene meses de temporada seca aparenta mayor contaminación de la real. Se definió como representativo el año con al menos ocho meses válidos de PM<sub>10</sub>, de los cuales al menos tres pertenecen a la temporada seca (noviembre a mayo) y tres a la de lluvias (junio a octubre).</li>
+<li><strong>Aplicación completa de la regla mensual.</strong> La distribución anual de categorías, los ciclos horario y semanal, las correlaciones y los valores de referencia del dashboard se calculan únicamente con días de meses válidos.</li>
+</ul>
+
+<h3 data-toc="2">2.5 Métodos del análisis histórico</h3>
+<p>Para comparar años con huecos en meses distintos, cada mes válido se expresó como anomalía, es decir, como la diferencia entre su media de PM<sub>10</sub> y el promedio del mismo mes calendario en los diez años. La tendencia de largo plazo se evaluó sobre esas anomalías con la prueba estacional de Mann-Kendall, que compara cada mes sólo contra el mismo mes de otros años, y su magnitud con la pendiente de Sen (Hirsch et al., 1982; Mann, 1945; Sen, 1968). Las relaciones con las variables meteorológicas y con otros contaminantes se describieron con el coeficiente de correlación de Spearman sobre valores diarios (Spearman, 1904); estas correlaciones indican asociación y no demuestran causalidad.</p>
+<p>Como apoyo, se aplicaron a la serie horaria de PM<sub>10</sub> las técnicas de la ruta de aprendizaje <em>Core Signal Processing Techniques in MATLAB</em> (MathWorks, s.f.): generación y remuestreo de señales, análisis espectral, análisis tiempo-frecuencia y diseño de filtros. Se implementaron en Python con SciPy (Virtanen et al., 2020) y se adaptaron a las reglas del proyecto. El remuestreo a escala diaria, semanal y mensual sólo conserva los periodos que cumplen los criterios de validez (18 horas por día, 5 días por semana y 75 % de los días del mes). Como la serie tiene huecos y no se interpoló, el espectro se estimó con el periodograma de Lomb-Scargle, diseñado para muestreo irregular (Lomb, 1976; Scargle, 1982). Para comprobar que los huecos no generan picos falsos, el mismo método se aplicó a una señal sintética con ciclos conocidos y los mismos huecos que la serie real. El análisis tiempo-frecuencia se realizó con periodogramas en ventanas de 30 días desplazadas cada 15 días, y se descartaron las ventanas con menos de 75 % de horas válidas. Por último, se diseñaron dos filtros Butterworth (Butterworth, 1930): un pasa-bajas de orden 4 con corte en 48 horas y un pasa-banda de orden 3 entre 10 y 30 horas. Ambos se aplicaron con filtrado de fase cero (hacia adelante y hacia atrás) y únicamente sobre tramos continuos de al menos 30 días, para no filtrar a través de los huecos.</p>
+</section>
+
+<!-- ======================= 3. ANÁLISIS HISTÓRICO ======================= -->
+<section class="flow">
+<h2 data-toc="1" style="margin-top:24pt">3. Análisis histórico de la estación</h2>
+<h3 data-toc="2">3.1 Disponibilidad, ausencia y discontinuidad de los datos</h3>
+<p>La disponibilidad de datos condiciona todas las comparaciones. La Figura 1 muestra el porcentaje de días con indicador válido para cada contaminante; la Tabla 3 resume la cobertura horaria anual.</p>
+<figure><p class="fn" data-fig="1">Figura 1</p><p class="ft">Porcentaje de días con indicador diario válido por año y mes para PM<sub>10</sub>, O<sub>3</sub> y PM<sub>2.5</sub></p>
+<img src="../figures/H1_disponibilidad_10a.png" alt="Mapas de cobertura mensual por contaminante">
+<p class="nota"><i>Nota.</i> El recuadro señala los meses válidos (al menos 75 % de días con indicador). Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 3</p><p class="tt">Cobertura horaria anual por variable y meses válidos de PM<sub>10</sub></p>
+<table><thead><tr><th>Variable</th><th class="n">2015</th><th class="n">2016</th><th class="n">2017</th><th class="n">2018</th><th class="n">2019</th><th class="n">2020</th><th class="n">2021</th><th class="n">2022</th><th class="n">2023</th><th class="n">2024</th></tr></thead><tbody>
+<tr><td>PM<sub>10</sub> (%)</td><td class="n">92</td><td class="n">44</td><td class="n">99</td><td class="n">75</td><td class="n">62</td><td class="n">0</td><td class="n">57</td><td class="n">45</td><td class="n">97</td><td class="n">88</td></tr>
+<tr><td>O<sub>3</sub> (%)</td><td class="n">97</td><td class="n">93</td><td class="n">99</td><td class="n">84</td><td class="n">97</td><td class="n">85</td><td class="n">87</td><td class="n">62</td><td class="n">46</td><td class="n">72</td></tr>
+<tr><td>PM<sub>2.5</sub> (%)</td><td class="n">0</td><td class="n">0</td><td class="n">36</td><td class="n">0</td><td class="n">0</td><td class="n">86</td><td class="n">6</td><td class="n">4</td><td class="n">91</td><td class="n">63</td></tr>
+<tr><td>Viento (%)</td><td class="n">98</td><td class="n">99</td><td class="n">99</td><td class="n">86</td><td class="n">98</td><td class="n">100</td><td class="n">76</td><td class="n">70</td><td class="n">86</td><td class="n">86</td></tr>
+<tr><td>Precipitación (%)</td><td class="n">0</td><td class="n">0</td><td class="n">excl.</td><td class="n">86</td><td class="n">99</td><td class="n">100</td><td class="n">94</td><td class="n">77</td><td class="n">excl.</td><td class="n">91</td></tr>
+<tr><td>Meses válidos de PM<sub>10</sub></td><td class="n">11</td><td class="n">4</td><td class="n">12</td><td class="n">8</td><td class="n">6</td><td class="n">0</td><td class="n">7</td><td class="n">5</td><td class="n">12</td><td class="n">10</td></tr>
+<tr><td>Año representativo</td><td class="n">Sí</td><td class="n">No</td><td class="n">Sí</td><td class="n">Sí</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">Sí</td><td class="n">Sí</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Porcentaje de horas con dato. “excl.” indica años excluidos por acumulados de precipitación no plausibles. Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<p>PM<sub>10</sub> es el único contaminante con meses válidos en nueve de los diez años (75 de 120 meses). En 2020 no existe ningún registro de PM<sub>10</sub>, por lo que no es posible evaluar el efecto del confinamiento por COVID-19 en las partículas. PM<sub>2.5</sub> sólo tiene 28 meses válidos, concentrados en 2017, 2020 y 2023, y el O<sub>3</sub> tiene 99 meses válidos pero presenta un cambio de nivel en 2017 (sección 3.8). Las variables meteorológicas también presentan interrupciones (Figura 2): no hay temperatura en 2021 ni en 2024, ni dirección del viento en 2024.</p>
+<figure><p class="fn" data-fig="1">Figura 2</p><p class="ft">Porcentaje anual de horas con dato válido de las variables meteorológicas</p>
+<img src="../figures/H1b_disponibilidad_meteorologia.png" alt="Cobertura de variables meteorológicas">
+<p class="nota"><i>Nota.</i> La humedad válida excluye los meses con sensor atorado. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>En consecuencia, la tendencia y las comparaciones entre años sólo pueden sostenerse con PM<sub>10</sub> y mediante anomalías mensuales. Las comparaciones de PM<sub>2.5</sub> y la tendencia de O<sub>3</sub> a diez años no son sostenibles con la información disponible y se reportan como limitaciones.</p>
+
+<h3 data-toc="2">3.2 Comportamiento anual y estacional; meses críticos</h3>
+<p>La estacionalidad es el patrón más marcado de la estación (Figuras 3 y 4). Los meses de la temporada seca, de noviembre a mayo, concentran las mayores concentraciones, mientras que los de lluvias, de junio a octubre, son los más limpios.</p>
+<figure><p class="fn" data-fig="1">Figura 3</p><p class="ft">Media mensual de PM<sub>10</sub> por año, 2015-2024</p>
+<img src="../figures/H2_mapa_calor_pm10_10a.png" alt="Mapa de calor de PM10 por mes y año">
+<p class="nota"><i>Nota.</i> Promedio de los indicadores diarios (µg/m³). En gris, los meses no válidos (s/d). La última fila es el promedio de cada mes en los años con dato válido. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<figure><p class="fn" data-fig="1">Figura 4</p><p class="ft">Distribución diaria de PM<sub>10</sub> por mes y porcentaje de días en categoría Mala o peor</p>
+<img src="../figures/H4_estacionalidad_pm10.png" alt="Diagramas de caja por mes y barras de porcentaje de días Mala">
+<p class="nota"><i>Nota.</i> Sólo días de meses válidos. Las líneas discontinuas marcan los límites de las categorías Buena, Aceptable y Mala. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 4</p><p class="tt">Promedio mensual de PM<sub>10</sub> y porcentaje de días en categoría Mala o peor, 2015-2024</p>
+<table><thead><tr><th>Indicador</th><th class="n">Ene</th><th class="n">Feb</th><th class="n">Mar</th><th class="n">Abr</th><th class="n">May</th><th class="n">Jun</th><th class="n">Jul</th><th class="n">Ago</th><th class="n">Sep</th><th class="n">Oct</th><th class="n">Nov</th><th class="n">Dic</th></tr></thead><tbody>
+<tr><td>PM<sub>10</sub> (µg/m³)</td><td class="n">62</td><td class="n">54</td><td class="n">48</td><td class="n">47</td><td class="n">55</td><td class="n">40</td><td class="n">32</td><td class="n">29</td><td class="n">29</td><td class="n">33</td><td class="n">51</td><td class="n">60</td></tr>
+<tr><td>Días Mala o peor (%)</td><td class="n">43</td><td class="n">30</td><td class="n">19</td><td class="n">17</td><td class="n">33</td><td class="n">16</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">3</td><td class="n">28</td><td class="n">45</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Promedio de los meses válidos de cada mes calendario. Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<p>Como se resume en la Tabla 4, los meses críticos son diciembre y enero, con promedios de 60 y 62 µg/m³ y cerca de la mitad de los días en categoría Mala o peor; les siguen mayo y febrero. De julio a octubre, menos del 3 % de los días alcanza la categoría Mala.</p>
+
+<h3 data-toc="2">3.3 Tendencia de largo plazo</h3>
+<p>La Figura 5 presenta las anomalías mensuales de PM<sub>10</sub> y su promedio anual. La prueba estacional de Mann-Kendall no detecta una tendencia significativa: la pendiente de Sen es de +0.57 µg/m³ por año, con p = 0.38. Al repetir la prueba sólo con los cinco años representativos, el resultado es equivalente (+0.55 µg/m³ por año; p = 0.41). Por lo tanto, con la información disponible no puede afirmarse que la concentración de PM<sub>10</sub> en la estación haya aumentado o disminuido en el periodo de diez años.</p>
+<figure><p class="fn" data-fig="1">Figura 5</p><p class="ft">Anomalías mensuales de PM<sub>10</sub> y tendencia de Sen, 2015-2024</p>
+<img src="../figures/H3_tendencia_anomalias_pm10.png" alt="Anomalías mensuales y promedio anual">
+<p class="nota"><i>Nota.</i> Cada punto es un mes válido; las barras son el promedio anual de las anomalías y debajo se indica el número de meses válidos. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 5</p><p class="tt">Anomalía media anual de PM<sub>10</sub> y medias por temporada</p>
+<table><thead><tr><th>Año</th><th class="n">Meses válidos</th><th class="n">Anomalía (µg/m³)</th><th class="n">Media temporada seca</th><th class="n">Media lluvias</th><th>Observación</th></tr></thead><tbody>
+<tr><td>2015</td><td class="n">11</td><td class="n">+1.9</td><td class="n">56.5</td><td class="n">33.9</td><td>Representativo</td></tr>
+<tr><td>2016</td><td class="n">4</td><td class="n">−13.5</td><td class="n">39.2</td><td class="n">—</td><td>Parcial (enero a abril)</td></tr>
+<tr><td>2017</td><td class="n">12</td><td class="n">−1.3</td><td class="n">53.6</td><td class="n">29.9</td><td>Representativo</td></tr>
+<tr><td>2018</td><td class="n">8</td><td class="n">−2.0</td><td class="n">48.7</td><td class="n">32.9</td><td>Representativo</td></tr>
+<tr><td>2019</td><td class="n">6</td><td class="n">−0.1</td><td class="n">57.7</td><td class="n">27.1</td><td>Parcial</td></tr>
+<tr><td>2020</td><td class="n">0</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>Sin registros de PM<sub>10</sub></td></tr>
+<tr><td>2021</td><td class="n">7</td><td class="n">−11.7</td><td class="n">44.0</td><td class="n">20.2</td><td>Parcial</td></tr>
+<tr><td>2022</td><td class="n">5</td><td class="n">+8.8</td><td class="n">63.8</td><td class="n">—</td><td>Parcial (sólo temporada seca)</td></tr>
+<tr><td>2023</td><td class="n">12</td><td class="n">+12.4</td><td class="n">66.6</td><td class="n">44.6</td><td>Representativo; año más alto</td></tr>
+<tr><td>2024</td><td class="n">10</td><td class="n">−4.6</td><td class="n">47.2</td><td class="n">28.1</td><td>Representativo</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> La anomalía es la diferencia respecto al promedio del mismo mes en los diez años. Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<p>Lo que sí se observa es una variación importante entre años (Tabla 5). El año 2023 fue el más alto del periodo, con una anomalía de +12.4 µg/m³, mientras que 2024 se ubicó 4.6 µg/m³ por debajo de lo habitual. Este resultado matiza la conclusión del Sprint 2: la mejora de 2024 respecto a 2023 se explica en buena medida porque 2023 fue un año excepcionalmente alto, y no porque 2024 haya sido extraordinariamente limpio.</p>
+
+<h3 data-toc="2">3.4 Años y eventos atípicos</h3>
+<p>La Figura 6 presenta la serie diaria completa y la comparación de las madrugadas de las fiestas decembrinas con el resto del invierno. Se identificaron los siguientes años y eventos atípicos:</p>
+<figure><p class="fn" data-fig="1">Figura 6</p><p class="ft">Serie diaria de PM<sub>10</sub> 2015-2024 y picos de las madrugadas de Navidad y Año Nuevo</p>
+<img src="../figures/H7_serie_10a_eventos.png" alt="Serie diaria de 10 años y gráfica de las fiestas decembrinas">
+<p class="nota"><i>Nota.</i> Panel superior: promedio diario y media móvil de 30 días; en gris, los meses no válidos. Panel inferior: máximo horario entre las 0 y las 6 h del 25 de diciembre y del 1 de enero, comparado con la mediana de las demás madrugadas de diciembre y enero en meses válidos. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<ul>
+<li><strong>El año 2023.</strong> De enero a junio de 2023 todos los meses superaron su promedio histórico, con anomalías de hasta +33 µg/m³ en enero. Ese año registró 143 días con promedio de PM<sub>10</sub> superior a 60 µg/m³, frente a 57 días en 2017, el otro año con los doce meses válidos.</li>
+<li><strong>Fiestas decembrinas.</strong> Los cinco días con mayor promedio de PM<sub>10</sub> de la década fueron el 25 de diciembre de 2018 (233 µg/m³), el 1 de enero de 2023 (192), el 1 de enero de 2019 (179), el 10 de diciembre de 2022 (177) y el 25 de diciembre de 2021 (172). En todos los inviernos con dato, el máximo horario de la madrugada del 25 de diciembre (seis casos) y del 1 de enero (ocho casos) superó la mediana de las demás madrugadas, que se ubica entre 46 y 104 µg/m³; los máximos alcanzaron 594 µg/m³ en Navidad de 2018 y 517 a 518 µg/m³ en Año Nuevo de 2019 y 2023. El patrón coincide con la quema de pirotecnia y fogatas de esas fechas, aunque los datos no permiten demostrar la causa.</li>
+<li><strong>El año 2020.</strong> Es atípico en los datos y no necesariamente en el aire: el archivo no contiene ninguna hora de PM<sub>10</sub> para TLA.</li>
+<li><strong>Años bajos parciales.</strong> Las anomalías de 2016 (−13.5) y 2021 (−11.7) se calcularon con cuatro y siete meses válidos, respectivamente, por lo que no son comparables con los años completos.</li>
+</ul>
+
+<h3 data-toc="2">3.5 Cambios en las concentraciones y en las categorías de calidad del aire</h3>
+<figure><p class="fn" data-fig="1">Figura 7</p><p class="ft">Distribución anual de la categoría diaria según PM<sub>10</sub></p>
+<img src="../figures/H6_categorias_por_anio.png" alt="Barras apiladas de categorías por año">
+<p class="nota"><i>Nota.</i> Sólo días de meses válidos. El tono tenue indica años no representativos. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>Entre los años representativos, la proporción de días en categoría Buena varió de 37 % en 2023 a 75 % en 2018 y 70 % en 2024, y la de días Mala o peor, de 7 % en 2018 y 9 % en 2024 a 40 % en 2023 (Figura 7). En 2015 y 2017 los días Buena representaron 53 % y 56 %. Los días Muy mala fueron poco frecuentes (2 % o menos en todos los años): los quince de la década ocurrieron entre diciembre y febrero, cuatro de ellos en Navidad o Año Nuevo. El año 2022 aparenta ser el más desfavorable (47 % de días Mala), pero sólo cuenta con meses de temporada seca y, por ello, no se compara con los demás.</p>
+<p>Como en el Sprint 2, la categoría se calculó únicamente con PM<sub>10</sub> para poder comparar los diez años. La categoría global del índice corresponde al peor de los contaminantes disponibles; sin PM<sub>2.5</sub> en la mayoría de los años, una categoría global sería parcial.</p>
+
+<h3 data-toc="2">3.6 Comportamiento horario y semanal</h3>
+<figure><p class="fn" data-fig="1">Figura 8</p><p class="ft">Ciclo horario de PM<sub>10</sub> y O<sub>3</sub> y promedio de PM<sub>10</sub> por día de la semana</p>
+<img src="../figures/H5_ciclo_horario_semanal.png" alt="Ciclos horario y semanal">
+<p class="nota"><i>Nota.</i> Sólo horas de meses válidos de cada contaminante. La banda corresponde al intervalo entre los percentiles 25 y 75. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>La Figura 8 muestra los ciclos horario y semanal. En la temporada seca, el PM<sub>10</sub> aumenta a partir de las 6 h y alcanza su máximo a las 8 h, con una mediana de 70 µg/m³; un segundo máximo se presenta entre las 20 y las 22 h (50 µg/m³). En diciembre el máximo nocturno es mayor: la mediana alcanza 68 µg/m³ entre las 21 y las 22 h. En la temporada de lluvias el ciclo es bajo y plano, con medianas de 18 a 38 µg/m³. El O<sub>3</sub> presenta el comportamiento opuesto, con valores bajos por la noche y un máximo entre las 14 y las 15 h. Los domingos el PM<sub>10</sub> promedio es 13 % menor que entre semana (40.9 frente a 46.8 µg/m³); este resultado, junto con el máximo matutino, es consistente con una contribución del tránsito vehicular.</p>
+
+<h3 data-toc="2">3.7 Relación con variables meteorológicas y otros contaminantes</h3>
+<figure><p class="fn" data-fig="1">Figura 9</p><p class="ft">Asociación del PM<sub>10</sub> diario con otras variables, con el viento y con la lluvia</p>
+<img src="../figures/H9_meteorologia_10a.png" alt="Correlaciones, PM10 por intervalos de viento y por lluvia">
+<p class="nota"><i>Nota.</i> Panel izquierdo: coeficiente de Spearman por temporada. Panel central: mediana de PM<sub>10</sub> por intervalo de viento promedio diario. Panel derecho: días de la temporada de lluvias con y sin precipitación. Sólo días de meses válidos. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 6</p><p class="tt">Coeficiente de correlación de Spearman entre el PM<sub>10</sub> diario y otras variables</p>
+<table><thead><tr><th>Variable</th><th class="n">Todo el año</th><th class="n">Temporada seca</th><th class="n">Lluvias</th><th class="n">Días</th></tr></thead><tbody>
+<tr><td>NO<sub>2</sub></td><td class="n">+0.60</td><td class="n">+0.40</td><td class="n">+0.54</td><td class="n">1,153</td></tr>
+<tr><td>CO</td><td class="n">+0.33</td><td class="n">+0.20</td><td class="n">+0.14</td><td class="n">1,178</td></tr>
+<tr><td>Velocidad del viento</td><td class="n">−0.24</td><td class="n">−0.25</td><td class="n">−0.07</td><td class="n">1,938</td></tr>
+<tr><td>Precipitación</td><td class="n">−0.45</td><td class="n">+0.03</td><td class="n">−0.28</td><td class="n">936</td></tr>
+<tr><td>Humedad relativa (válida)</td><td class="n">−0.47</td><td class="n">−0.02</td><td class="n">−0.31</td><td class="n">1,613</td></tr>
+<tr><td>Temperatura</td><td class="n">+0.06</td><td class="n">−0.09</td><td class="n">+0.25</td><td class="n">1,122</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Días con indicador válido en meses válidos de PM<sub>10</sub>. NO<sub>2</sub> y CO sólo están disponibles de 2015 a 2020 y en el último trimestre de 2024. Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<p>De acuerdo con la Tabla 6 y la Figura 9, el PM<sub>10</sub> presenta su asociación más fuerte con el NO<sub>2</sub> (ρ = +0.60), un contaminante relacionado con la combustión vehicular, por encima de cualquier variable meteorológica. El viento se asocia con menores concentraciones: los días con viento promedio menor de 1.5 m/s tienen una mediana de 59 µg/m³, y los días con más de 4 m/s, de 33 µg/m³. La humedad y la precipitación muestran asociaciones fuertes en el año completo (ρ de −0.47 y −0.45), pero gran parte de ese efecto corresponde al cambio de temporada: dentro de la temporada seca la asociación es prácticamente nula y, en la de lluvias, un día con lluvia presenta una mediana de 25 µg/m³ frente a 30 µg/m³ de un día sin lluvia.</p>
+
+<h3 data-toc="2">3.8 Calidad del registro de ozono</h3>
+<figure><p class="fn" data-fig="1">Figura 10</p><p class="ft">Máximo horario diario de O<sub>3</sub>, 2015-2024</p>
+<img src="../figures/H8_ozono_10a.png" alt="Serie diaria de ozono con cambio de nivel en 2017">
+<p class="nota"><i>Nota.</i> La línea vertical señala el 19 de mayo de 2017. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>Como se observa en la Figura 10, el promedio del máximo diario de O<sub>3</sub> pasó de 40 ppb antes del 19 de mayo de 2017 a 67 ppb después de esa fecha, y el cambio se mantuvo en los años siguientes. Un salto abrupto y persistente de este tipo es compatible con un cambio o una recalibración del equipo de medición. Por esta razón no se calculó una tendencia de O<sub>3</sub> de diez años; para el periodo 2018-2024 la pendiente de Sen es de −1.6 ppb por año, sin significancia estadística (p = 0.07).</p>
+
+<h3 data-toc="2">3.9 Análisis de la señal: remuestreo, espectro, tiempo-frecuencia y filtros</h3>
+<p>La Figura 11 muestra el efecto del remuestreo sobre la serie de 2023. Al pasar de la escala horaria a la mensual, la desviación estándar baja de 40 a 19 µg/m³: la agregación actúa como un filtro que elimina las variaciones de horas y días y deja visible el contraste entre la temporada seca y la de lluvias. En los diez años, la desviación estándar es de 34.8 µg/m³ en la serie horaria, 22.2 en la diaria, 18.4 en la semanal y 17.0 en la mensual. Con las reglas de validez se conservan 57,774 horas, 2,407 días, 337 semanas y 75 meses.</p>
+<figure><p class="fn" data-fig="1">Figura 11</p><p class="ft">Serie de PM<sub>10</sub> de 2023 remuestreada a escala horaria, diaria, semanal y mensual</p>
+<img src="../figures/S1_remuestreo.png" alt="Cuatro paneles con la serie de 2023 en distintas escalas de tiempo">
+<p class="nota"><i>Nota.</i> Cada escala sólo incluye periodos válidos: días con al menos 18 horas, semanas con al menos 5 días válidos y meses con al menos 75 % de días válidos. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>El periodograma de Lomb-Scargle de la serie horaria completa (Figura 12 y Tabla 7) identifica cuatro ciclos. El más fuerte es el anual, que por sí solo explica 8.7 % de la varianza horaria. Le sigue un ciclo de 12 horas (4.2 %), que se explica porque el perfil diario tiene dos máximos, uno a las 8 h y otro a las 21 h (Figura 8). Los ciclos de 24 horas y de 7 días son claramente distinguibles del fondo, pero explican sólo 0.3 % cada uno. La señal sintética con los mismos huecos reproduce los picos en los periodos correctos, lo que indica que los huecos no los generan.</p>
+<figure><p class="fn" data-fig="1">Figura 12</p><p class="ft">Periodograma de Lomb-Scargle del PM<sub>10</sub> horario, 2015-2024, y varianza explicada por cada ciclo</p>
+<img src="../figures/S2_espectro_lomb_scargle.png" alt="Periodograma con picos en 12 horas, 24 horas, 7 días y un año">
+<p class="nota"><i>Nota.</i> La línea clara corresponde a una señal sintética con ciclos conocidos y los mismos huecos que la serie observada. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 7</p><p class="tt">Ciclos identificados en el periodograma del PM<sub>10</sub> horario, 2015-2024</p>
+<table><thead><tr><th>Ciclo</th><th class="n">Periodo (h)</th><th class="n">Potencia normalizada</th><th class="n">Varianza explicada (%)</th><th class="n">Veces sobre el fondo</th></tr></thead><tbody>
+<tr><td>Anual (estacional)</td><td class="n">8,766</td><td class="n">0.0866</td><td class="n">8.66</td><td class="n">1,202</td></tr>
+<tr><td>Semidiario</td><td class="n">12</td><td class="n">0.0422</td><td class="n">4.22</td><td class="n">585</td></tr>
+<tr><td>Semanal</td><td class="n">168</td><td class="n">0.0032</td><td class="n">0.32</td><td class="n">44</td></tr>
+<tr><td>Diario</td><td class="n">24</td><td class="n">0.0027</td><td class="n">0.27</td><td class="n">37</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> El fondo es la mediana de la potencia en todos los periodos analizados (4 horas a 400 días). Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<p>El ciclo de 24 horas parece débil en el espectro de diez años porque su forma cambia con la temporada, de modo que sus contribuciones se cancelan parcialmente al promediar todo el periodo. El espectrograma (Figura 13) lo confirma: dentro de cada ventana de 30 días el ciclo de 24 horas es el más intenso (potencia de 0.04 a 0.15 en promedio según el mes, contra 0.01 a 0.03 del de 12 horas), y a inicios de 2024 alcanzó 0.56. De las 242 ventanas posibles, 148 cumplieron el criterio de cobertura; las demás aparecen en gris y coinciden con los huecos de la Figura 1.</p>
+<figure><p class="fn" data-fig="1">Figura 13</p><p class="ft">Espectrograma del PM<sub>10</sub> horario en ventanas de 30 días y fuerza de los ciclos de 12 y 24 horas</p>
+<img src="../figures/S3_tiempo_frecuencia.png" alt="Espectrograma por ventanas y series de potencia de los ciclos de 12 y 24 horas">
+<p class="nota"><i>Nota.</i> Las ventanas en gris tienen menos de 75 % de horas válidas y no se calcularon. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>Los filtros Butterworth separan la serie en una componente lenta, con periodos mayores de 48 horas, y el ciclo diario, entre 10 y 30 horas (Figura 14). En las 13,394 horas de tramos continuos filtrados, la componente lenta concentra 46 % de la varianza y el ciclo diario 30 %. La amplitud del ciclo diario depende del mes: es de ±38 µg/m³ en diciembre, ±36 en enero y ±35 en noviembre, y baja a ±11 en septiembre. En la temporada seca, por lo tanto, la concentración no sólo es más alta, sino que oscila más dentro del día.</p>
+<figure><p class="fn" data-fig="1">Figura 14</p><p class="ft">Respuesta de los filtros Butterworth, amplitud mensual del ciclo diario y descomposición de un tramo de 2017</p>
+<img src="../figures/S4_filtros.png" alt="Respuesta en frecuencia de los filtros, barras de amplitud por mes y serie descompuesta">
+<p class="nota"><i>Nota.</i> La amplitud se calculó como √2 veces la desviación estándar de la componente filtrada entre 10 y 30 horas. Naranja: temporada seca; azul: temporada de lluvias. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>Estos resultados respaldan las variables del modelo (Tabla 8): la hora del día y los valores de las 24 horas previas, que incluyen el de hace 12 horas y el de la misma hora del día anterior, capturan los ciclos semidiario y diario; el mes y la época del año capturan el ciclo anual y el cambio de amplitud del ciclo diario; y el día de la semana y el valor de hace una semana capturan el ciclo semanal, que es menor.</p>
+
+<h3 data-toc="2">3.10 Respuesta a la primera pregunta guía</h3>
+<p>El PM<sub>10</sub> de la estación TLA no muestra una tendencia de largo plazo demostrable, pero sí patrones estables: la diferencia entre la temporada seca y la de lluvias, el ciclo diario con máximos por la mañana y al anochecer, la reducción de los domingos, la dispersión asociada al viento y a la lluvia, y los picos de las fiestas decembrinas. Además, la concentración de una hora es muy parecida a la de la hora anterior. Estas regularidades constituyen la información útil para estimar el comportamiento futuro y se incorporaron como variables del modelo: la concentración reciente, la hora y la época del año del momento a predecir, el día de la semana, el viento, la precipitación y un indicador de temporada de fiestas.</p>
+</section>
+
+<!-- ======================= 4. MODELO ======================= -->
+<section class="flow">
+<h2 data-toc="1" style="margin-top:24pt">4. Selección y entrenamiento del modelo predictivo</h2>
+<h3 data-toc="2">4.1 Contaminante seleccionado</h3>
+<p>Se seleccionó PM<sub>10</sub> por cuatro razones: (a) es el único contaminante con datos en nueve de los diez años, con 75 meses válidos y 57,774 horas con registro, lo que proporciona episodios de todas las temporadas para el entrenamiento; (b) PM<sub>2.5</sub> sólo cuenta con tres años útiles; (c) el O<sub>3</sub> presenta el cambio de nivel de 2017; y (d) PM<sub>10</sub> es el contaminante empleado en las comparaciones de los Sprints 2 y 3 y el más relacionado con el polvo y el humo que interesan a la agencia. Las variables de entrada se describen en la Tabla 8.</p>
+<h3 data-toc="2">4.2 Formulación del problema</h3>
+<p>El objetivo es predecir la concentración horaria de PM<sub>10</sub> en las horas t+1, t+2 y t+3 a partir de la información disponible en la hora de origen t. Se utilizó la estrategia directa de pronóstico de varios pasos, que consiste en entrenar un modelo independiente para cada horizonte (Hyndman y Athanasopoulos, 2021); de este modo, el error del primer horizonte no se propaga a los siguientes.</p>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 8</p><p class="tt">Variables de entrada del modelo</p>
+<table><thead><tr><th style="width:22%">Grupo</th><th>Variables</th><th style="width:28%">Justificación</th></tr></thead><tbody>
+<tr><td>PM<sub>10</sub> reciente</td><td>Valores de t a t−23; medias de 3, 6, 12 y 24 h; variabilidad de 6 h; cambio en 1 y 3 h; valor de hace una semana a la hora objetivo</td><td>Persistencia y ciclos diario y semidiario (secciones 3.6 y 3.9)</td></tr>
+<tr><td>Calendario de la hora objetivo</td><td>Hora del día, día de la semana, mes, época del año y temporada de fiestas (12 de diciembre a 6 de enero)</td><td>Estacionalidad, tránsito y fiestas (secciones 3.2, 3.4, 3.6 y 3.9)</td></tr>
+<tr><td>Meteorología</td><td>Viento en t, su media de 3 h y su cambio en 3 h; precipitación acumulada de 3 y 24 h</td><td>Dispersión y lavado de partículas (sección 3.7)</td></tr>
+<tr><td>Otro contaminante</td><td>O<sub>3</sub> en t y su cambio en 1 h</td><td>Ciclo diario de la atmósfera</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Todas las variables se conocen en la hora de origen t. No se incluyeron la humedad (sensor atorado desde agosto de 2023), la temperatura (sin datos en 2021 y 2024), la dirección del viento (sin datos en 2024) ni PM<sub>2.5</sub> (tres de diez años). Elaboración propia.</p></div>
+
+<h3 data-toc="2">4.3 Alternativas consideradas y justificación</h3>
+<p>La Tabla 9 resume los modelos considerados y la razón por la que se eligió cada uno o se descartó.</p>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 9</p><p class="tt">Modelos considerados para la predicción</p>
+<table><thead><tr><th style="width:20%">Modelo</th><th>Ventajas</th><th>Desventajas para este caso</th><th style="width:15%">Decisión</th></tr></thead><tbody>
+<tr><td>Persistencia</td><td>Repite el valor de la hora t; es la referencia mínima de comparación.</td><td>No anticipa aumentos ni disminuciones.</td><td>Referencia</td></tr>
+<tr><td>Regresión lineal regularizada (Ridge)</td><td>Rápida e interpretable.</td><td>Sólo representa relaciones lineales y requiere entradas completas.</td><td>Segundo modelo</td></tr>
+<tr><td>ARIMA o SARIMA</td><td>Método clásico para series de tiempo.</td><td>Requiere una serie continua; sería necesario interpolar 2020 y los demás huecos, lo que contradice el criterio del proyecto.</td><td>Descartado</td></tr>
+<tr><td>Red neuronal LSTM</td><td>Aprende dependencias de secuencias largas.</td><td>Requiere secuencias completas y más datos; su interpretación es más difícil.</td><td>Descartado</td></tr>
+<tr><td>Gradient boosting por histogramas</td><td>Representa relaciones no lineales, admite entradas faltantes sin rellenarlas, es eficiente y su funcionamiento puede explicarse con la importancia de variables.</td><td>Tiende a suavizar los valores extremos.</td><td>Modelo principal</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Elaboración propia.</p></div>
+<p>El gradient boosting construye de forma secuencial un conjunto de árboles de decisión pequeños, en el que cada árbol corrige el error de los anteriores (Friedman, 2001). La implementación por histogramas de scikit-learn, inspirada en LightGBM (Ke et al., 2017; Pedregosa et al., 2011), decide en cada división hacia qué rama se envían los valores faltantes; por ello no fue necesario interpolar la serie, lo que respeta el criterio de no rellenar datos. La regresión Ridge, en cambio, requiere entradas completas: dentro del propio modelo, los faltantes de las variables de entrada se sustituyeron por la mediana del periodo de entrenamiento y se agregó un indicador de dato faltante, sin modificar la serie original.</p>
+
+<h3 data-toc="2">4.4 Entrenamiento y validación</h3>
+<ul>
+<li><strong>Partición temporal.</strong> Entrenamiento con 2015-2022, validación con 2023 y prueba con 2024, sin mezclar horas de distintos periodos.</li>
+<li><strong>Ajuste de hiperparámetros.</strong> Para cada horizonte se probaron doce combinaciones (15, 31 o 63 hojas por árbol; 20 o 60 horas mínimas por hoja; regularización L2 de 0 o 1), con tasa de aprendizaje de 0.05 y detención temprana hasta 800 árboles. Se eligió la combinación con menor RMSE en 2023: 15 hojas y 20 horas por hoja en los tres horizontes, con L2 = 1 para +1 h y L2 = 0 para +2 y +3 h. Para Ridge se eligió α = 0.1.</li>
+<li><strong>Modelo final.</strong> Con los hiperparámetros elegidos, el modelo se reentrenó con 2015-2023 (alrededor de 50,000 horas con valor objetivo) y se evaluó una sola vez con 2024.</li>
+<li><strong>Intervalo de predicción.</strong> Se estimó un intervalo del 80 % con los percentiles 10 y 90 de los residuos de validación en escala logarítmica, de modo que su amplitud aumenta con el nivel de PM<sub>10</sub>.</li>
+<li><strong>Reproducibilidad.</strong> Se fijó la semilla aleatoria (random_state = 0) y los tres modelos se guardaron en el repositorio.</li>
+</ul>
+</section>
+
+<!-- ======================= 5. EVALUACIÓN ======================= -->
+<section class="flow">
+<h2 data-toc="1" style="margin-top:24pt">5. Evaluación de la predicción</h2>
+<h3 data-toc="2">5.1 Métricas</h3>
+<p>La evaluación se realizó en las horas de 2024 en las que existen tanto el valor observado de la hora objetivo como el de la hora de origen; se utilizó el mismo conjunto de horas para los tres modelos. Si y<sub>i</sub> es el valor observado, ŷ<sub>i</sub> el valor predicho, ȳ el promedio observado y n el número de horas:</p>
+<p class="formula">MAE = (1/n) Σ |y<sub>i</sub> − ŷ<sub>i</sub>| &nbsp;&nbsp;&nbsp; RMSE = √[(1/n) Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²] &nbsp;&nbsp;&nbsp; R² = 1 − Σ (y<sub>i</sub> − ŷ<sub>i</sub>)² / Σ (y<sub>i</sub> − ȳ)²</p>
+<p>El MAE expresa el error típico en µg/m³; el RMSE penaliza más los errores grandes; y el R² indica la proporción de la variación horaria explicada por el modelo, donde 1 corresponde a una predicción perfecta y 0 a un desempeño igual al de predecir siempre el promedio (Hyndman y Athanasopoulos, 2021).</p>
+
+<h3 data-toc="2">5.2 Resultados por horizonte</h3>
+<p>La Tabla 10 presenta el resultado solicitado para cada horizonte de predicción.</p>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 10</p><p class="tt">Desempeño del modelo principal en el año de prueba (2024)</p>
+<table style="font-size:11pt"><thead><tr><th>Tiempo</th><th class="n">MAE (µg/m³)</th><th class="n">RMSE (µg/m³)</th><th class="n">R²</th><th class="n">Horas evaluadas</th></tr></thead><tbody>
+<tr><td>+1 hora</td><td class="n">10.49</td><td class="n">14.27</td><td class="n">0.740</td><td class="n">7,556</td></tr>
+<tr><td>+2 horas</td><td class="n">13.91</td><td class="n">18.71</td><td class="n">0.557</td><td class="n">7,499</td></tr>
+<tr><td>+3 horas</td><td class="n">14.97</td><td class="n">20.21</td><td class="n">0.485</td><td class="n">7,480</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Modelo de gradient boosting entrenado con 2015-2023. Elaboración propia con datos de SEMADET (s.f.).</p></div>
+
+<h3 data-toc="2">5.3 Comparación con los modelos de referencia</h3>
+<p>La Tabla 11 y la Figura 15 comparan el modelo principal con la persistencia y con la regresión Ridge en los periodos de validación y de prueba.</p>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 11</p><p class="tt">Comparación de modelos en validación (2023) y prueba (2024)</p>
+<table style="font-size:9.5pt"><thead><tr><th>Horizonte</th><th>Modelo</th><th class="n">MAE 2023</th><th class="n">RMSE 2023</th><th class="n">R² 2023</th><th class="n">MAE 2024</th><th class="n">RMSE 2024</th><th class="n">R² 2024</th><th class="n">Mejora del RMSE</th></tr></thead><tbody>
+<tr><td>+1 h</td><td>Gradient boosting</td><td class="n">11.13</td><td class="n">17.18</td><td class="n">0.820</td><td class="n">10.49</td><td class="n">14.27</td><td class="n">0.740</td><td class="n">11 %</td></tr>
+<tr><td></td><td>Ridge</td><td class="n">12.01</td><td class="n">18.38</td><td class="n">0.794</td><td class="n">10.89</td><td class="n">14.58</td><td class="n">0.729</td><td class="n">9 %</td></tr>
+<tr><td></td><td>Persistencia</td><td class="n">12.72</td><td class="n">19.79</td><td class="n">0.761</td><td class="n">11.59</td><td class="n">15.95</td><td class="n">0.675</td><td class="n">—</td></tr>
+<tr><td>+2 h</td><td>Gradient boosting</td><td class="n">15.98</td><td class="n">24.31</td><td class="n">0.640</td><td class="n">13.91</td><td class="n">18.71</td><td class="n">0.557</td><td class="n">20 %</td></tr>
+<tr><td></td><td>Ridge</td><td class="n">17.08</td><td class="n">25.75</td><td class="n">0.596</td><td class="n">14.60</td><td class="n">19.42</td><td class="n">0.523</td><td class="n">17 %</td></tr>
+<tr><td></td><td>Persistencia</td><td class="n">20.10</td><td class="n">30.52</td><td class="n">0.433</td><td class="n">17.24</td><td class="n">23.48</td><td class="n">0.303</td><td class="n">—</td></tr>
+<tr><td>+3 h</td><td>Gradient boosting</td><td class="n">17.98</td><td class="n">26.89</td><td class="n">0.561</td><td class="n">14.97</td><td class="n">20.21</td><td class="n">0.485</td><td class="n">27 %</td></tr>
+<tr><td></td><td>Ridge</td><td class="n">19.32</td><td class="n">28.85</td><td class="n">0.494</td><td class="n">15.88</td><td class="n">21.05</td><td class="n">0.442</td><td class="n">24 %</td></tr>
+<tr><td></td><td>Persistencia</td><td class="n">25.08</td><td class="n">37.33</td><td class="n">0.153</td><td class="n">20.35</td><td class="n">27.59</td><td class="n">0.041</td><td class="n">—</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> La mejora corresponde a la reducción del RMSE de 2024 respecto a la persistencia. Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<figure><p class="fn" data-fig="1">Figura 15</p><p class="ft">MAE, RMSE y R² en 2024 por horizonte y modelo</p>
+<img src="../figures/M3_metricas_horizonte.png" alt="Barras de métricas por horizonte">
+<p class="nota"><i>Nota.</i> Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+
+<h3 data-toc="2">5.4 Confiabilidad y cambio del desempeño con el horizonte</h3>
+<ul>
+<li><strong>A +1 hora la predicción es confiable:</strong> el error típico es de 10.5 µg/m³ y el modelo explica el 74 % de la variación horaria.</li>
+<li><strong>A +2 horas debe usarse con cautela:</strong> el MAE aumenta 33 % (13.9 µg/m³) y el R² desciende a 0.56.</li>
+<li><strong>A +3 horas la predicción es orientativa:</strong> el MAE es 43 % mayor que a +1 hora (15.0 µg/m³) y el R² de 0.49 indica que el modelo explica la mitad de la variación. Es útil como aviso anticipado, no como valor exacto.</li>
+<li><strong>Causa de la disminución.</strong> Al permutar aleatoriamente el PM<sub>10</sub> de la hora t, el MAE del modelo de +1 h aumenta 10.3 µg/m³; en el de +3 h aumenta sólo 1.7 µg/m³ y la hora del día adquiere una importancia similar (1.4 µg/m³). Conforme crece el horizonte, el modelo depende menos de la última medición y más del patrón típico.</li>
+<li><strong>Ventaja respecto a las referencias.</strong> La reducción del RMSE frente a la persistencia crece con el horizonte (11 %, 20 % y 27 %); a +3 horas la persistencia casi no explica la variación (R² = 0.04). Ridge se ubica en un punto intermedio en los tres horizontes, lo que indica que las relaciones no lineales aportan información.</li>
+<li><strong>Estabilidad.</strong> Los errores de validación (2023) fueron mayores que los de prueba porque 2023 fue un año más contaminado. El desempeño en un año no utilizado para el ajuste fue similar, por lo que no hay indicios de sobreajuste.</li>
+</ul>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 12</p><p class="tt">Detección de horas con PM<sub>10</sub> mayor de 60 µg/m³ y cobertura del intervalo de predicción en 2024</p>
+<table><thead><tr><th>Horizonte</th><th class="n">Detección, modelo</th><th class="n">Falsas alarmas, modelo</th><th class="n">Detección, persistencia</th><th class="n">Falsas alarmas, persistencia</th><th class="n">Cobertura del intervalo 80 %</th></tr></thead><tbody>
+<tr><td>+1 h</td><td class="n">73 %</td><td class="n">23 %</td><td class="n">70 %</td><td class="n">29 %</td><td class="n">67 %</td></tr>
+<tr><td>+2 h</td><td class="n">58 %</td><td class="n">33 %</td><td class="n">54 %</td><td class="n">46 %</td><td class="n">70 %</td></tr>
+<tr><td>+3 h</td><td class="n">53 %</td><td class="n">38 %</td><td class="n">44 %</td><td class="n">55 %</td><td class="n">72 %</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Detección: porcentaje de las horas que superaron 60 µg/m³ (alrededor de 1,430 en 2024) que el modelo anticipó. Falsas alarmas: porcentaje de las alertas emitidas que no se confirmaron. El umbral de 60 µg/m³ es un criterio operativo del equipo y no una categoría oficial horaria. Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<p>Según la Tabla 12, el modelo detecta más horas de alerta que la persistencia y con menos falsas alarmas en los tres horizontes. El intervalo del 80 % calculado con 2023 cubrió entre 67 % y 72 % de las horas de 2024, por lo que resulta más estrecho de lo deseable y debe interpretarse como un rango mínimo.</p>
+</section>
+
+<!-- ======================= 6. VISUALIZACIÓN ======================= -->
+<section class="flow">
+<h2 data-toc="1" style="margin-top:24pt">6. Visualización de los resultados predictivos</h2>
+<h3 data-toc="2">6.1 Valores observados contra predichos</h3>
+<figure><p class="fn" data-fig="1">Figura 16</p><p class="ft">Valores observados contra valores predichos en 2024 a +1, +2 y +3 horas</p>
+<img src="../figures/M1_observado_vs_predicho.png" alt="Diagramas de dispersión observado contra predicho">
+<p class="nota"><i>Nota.</i> Cada hexágono agrupa horas con un par observado-predicho similar; la diagonal representa el acierto perfecto. Los puntos por encima de la diagonal son sobreestimaciones y los puntos por debajo, subestimaciones. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>A +1 hora los valores se concentran alrededor de la diagonal (Figura 16). A +3 horas la nube se dispersa y se aplana: el modelo predice valores más cercanos al promedio, sobreestima las concentraciones bajas y subestima las altas.</p>
+<h3 data-toc="2">6.2 Predicciones a +1, +2 y +3 horas</h3>
+<figure><p class="fn" data-fig="1">Figura 17</p><p class="ft">Serie observada y predicciones a +1, +2 y +3 horas en temporada seca y de lluvias de 2024</p>
+<img src="../figures/M2_series_predicciones.png" alt="Series de tiempo con predicciones" style="width:94%">
+<p class="nota"><i>Nota.</i> Panel superior: 2 al 7 de diciembre de 2024. Panel inferior: 15 al 19 de julio de 2024. La franja es el intervalo del 80 % de la predicción a +1 hora. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<p>El modelo reproduce el ciclo diario y anticipa los aumentos de la mañana y del anochecer (Figura 17). En los máximos de diciembre, la predicción a +1 hora casi coincide con el valor observado; a +2 y +3 horas la curva aparece desplazada hacia la derecha y con menor altura, es decir, el modelo llega tarde y se queda corto. En la temporada de lluvias el modelo se mantiene en el intervalo correcto, pero no anticipa los aumentos breves de una o dos horas.</p>
+</section>
+
+<section class="flow">
+<h3 data-toc="2">6.3 Comportamiento del error</h3>
+<figure><p class="fn" data-fig="1">Figura 18</p><p class="ft">Distribución del error, sesgo según el nivel observado y error por hora del día</p>
+<img src="../figures/M4_comportamiento_error.png" alt="Diagramas del error del modelo">
+<p class="nota"><i>Nota.</i> Error = valor predicho − valor observado; un sesgo negativo indica subestimación. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 13</p><p class="tt">Sesgo y MAE del modelo según el nivel de PM<sub>10</sub> observado en 2024</p>
+<table><thead><tr><th>Nivel observado (µg/m³)</th><th class="n">Horas</th><th class="n">Sesgo +1 h</th><th class="n">Sesgo +2 h</th><th class="n">Sesgo +3 h</th><th class="n">MAE +1 h</th><th class="n">MAE +3 h</th></tr></thead><tbody>
+<tr><td>Buena (≤ 45)</td><td class="n">4,885</td><td class="n">+5.3</td><td class="n">+8.2</td><td class="n">+9.1</td><td class="n">9.1</td><td class="n">12.8</td></tr>
+<tr><td>Aceptable (&gt; 45 a 60)</td><td class="n">1,231</td><td class="n">−3.3</td><td class="n">−4.5</td><td class="n">−4.3</td><td class="n">9.9</td><td class="n">12.6</td></tr>
+<tr><td>Mala (&gt; 60 a 132)</td><td class="n">1,368</td><td class="n">−9.7</td><td class="n">−16.6</td><td class="n">−18.0</td><td class="n">14.5</td><td class="n">22.2</td></tr>
+<tr><td>Muy mala (&gt; 132)</td><td class="n">72</td><td class="n">−34.0</td><td class="n">−51.1</td><td class="n">−63.3</td><td class="n">36.1</td><td class="n">64.6</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Los intervalos de nivel se aplican al valor horario como referencia. Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<p>La Figura 18 y la Tabla 13 muestran que el modelo sobreestima las horas con concentraciones bajas, entre 5 y 9 µg/m³, y subestima las horas con concentraciones altas, tanto más cuanto mayor es el nivel: en las 72 horas de 2024 con más de 132 µg/m³, la subestimación promedio fue de 34 µg/m³ a +1 hora y de 63 µg/m³ a +3 horas (Tabla 13). Este comportamiento es característico de los modelos que minimizan el error cuadrático, que tienden hacia el valor medio. Para la agencia significa que una predicción de 80 µg/m³ puede corresponder a un episodio de mayor intensidad. Por hora del día, los errores más grandes ocurren entre las 19 y las 21 h (MAE de 16 a 22 µg/m³) y entre las 10 y las 11 h, cuando la concentración cambia con mayor rapidez. Por mes, el error es mayor en enero (13.5 µg/m³ a +1 hora y 21.4 µg/m³ a +3 horas) y menor en julio (8.2 µg/m³ a +1 hora).</p>
+
+<h3 data-toc="2">6.4 Desempeño ante cambios importantes en la concentración</h3>
+<figure><p class="fn" data-fig="1">Figura 19</p><p class="ft">Error según el tamaño del cambio real y caso de la subida del 19 de enero de 2024</p>
+<img src="../figures/M5_cambios_importantes.png" alt="Error por tamaño del cambio y caso de estudio">
+<p class="nota"><i>Nota.</i> Panel izquierdo: MAE del modelo y de la persistencia según la diferencia absoluta entre el valor de la hora objetivo y el de la hora de origen. Panel derecho: aumento de 131 µg/m³ en tres horas, el más rápido de 2024. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 14</p><p class="tt">MAE (µg/m³) según el tamaño del cambio real entre la hora de origen y la hora objetivo</p>
+<table><thead><tr><th>Cambio real</th><th class="n">Modelo +1 h</th><th class="n">Persistencia +1 h</th><th class="n">Modelo +2 h</th><th class="n">Persistencia +2 h</th><th class="n">Modelo +3 h</th><th class="n">Persistencia +3 h</th></tr></thead><tbody>
+<tr><td>Estable (&lt; 10)</td><td class="n">6.6</td><td class="n">4.7</td><td class="n">9.0</td><td class="n">4.9</td><td class="n">9.9</td><td class="n">5.0</td></tr>
+<tr><td>Moderado (10 a 30)</td><td class="n">13.2</td><td class="n">17.5</td><td class="n">13.6</td><td class="n">18.5</td><td class="n">13.6</td><td class="n">19.0</td></tr>
+<tr><td>Fuerte (≥ 30)</td><td class="n">30.5</td><td class="n">41.3</td><td class="n">27.6</td><td class="n">46.2</td><td class="n">26.0</td><td class="n">48.4</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Elaboración propia con datos de SEMADET (s.f.).</p></div>
+<p>De acuerdo con la Tabla 14, cuando la concentración cambia 30 µg/m³ o más, el error del modelo se triplica respecto a los periodos estables, aunque se mantiene muy por debajo del de la persistencia (26.0 frente a 48.4 µg/m³ a +3 horas); es decir, el modelo anticipa una parte del cambio. En los periodos estables ocurre lo contrario: repetir el último valor es más preciso, porque el modelo introduce pequeñas variaciones del ciclo típico. En el episodio del 19 de enero de 2024 (Figura 19) se observa el retraso: la predicción a +1 hora acompaña el aumento, mientras que la de +3 horas alcanza su máximo cuando el episodio ya está disminuyendo.</p>
+
+<h3 data-toc="2">6.5 Importancia de las variables y error mensual</h3>
+<p>La Figura 20 confirma que la concentración de la hora de origen es la variable más útil a +1 hora, mientras que a +3 horas la hora del día y la concentración del día anterior ganan importancia. El error mensual es mayor en la temporada seca y menor en julio.</p>
+<figure><p class="fn" data-fig="1">Figura 20</p><p class="ft">Importancia de las variables por permutación y error mensual en 2024</p>
+<img src="../figures/M6_importancia_y_error_mensual.png" alt="Importancia de variables y MAE mensual">
+<p class="nota"><i>Nota.</i> La importancia es el aumento del MAE al permutar aleatoriamente cada variable en el conjunto de prueba. Elaboración propia con datos de SEMADET (s.f.).</p></figure>
+</section>
+
+<!-- ======================= 7. DASHBOARD ======================= -->
+<section class="flow">
+<h2 data-toc="1" style="margin-top:24pt">7. Dashboard final de la agencia</h2>
+<p>El dashboard final integra los resultados de los tres sprints en una página web dirigida a Pollos Asados El ING y conserva el diseño visual del Sprint 2. La página funciona también como presentación y contiene: el planteamiento y los objetivos; los datos y criterios de validez con la disponibilidad de diez años; el análisis histórico interactivo (concentración mensual, tendencia, estacionalidad, ciclos, eventos, fiestas, categorías, meteorología y calidad del registro de ozono); la justificación del modelo; las métricas; la comparación entre valores observados y predichos; y el tablero operativo. Se encuentra disponible en: <span class="mono">https://claude.ai/artifact/B1DGeB3vbE7hGXrPbGiXWH</span>.</p>
+<p>En el tablero operativo se elige un día y una hora de 2024, o uno de los casos preparados, y se muestran: (a) el PM<sub>10</sub> observado en esa hora; (b) las predicciones a +1, +2 y +3 horas con su intervalo; (c) el valor habitual para ese mes y esa hora según el historial; (d) una recomendación para la operación del negocio; (e) el historial del mes en los diez años; (f) las horas de riesgo del mes; y (g) el desempeño del modelo en ese mes. Las Figuras 21 y 22 muestran el tablero para la última hora del periodo con registro. Cada elemento está etiquetado como <em>Observado</em>, <em>Histórico</em> o <em>Predicho</em>, con un estilo gráfico distinto para cada uno: línea continua para lo observado, franja verde para lo histórico y línea punteada naranja para lo predicho.</p>
+<figure><p class="fn" data-fig="1">Figura 21</p><p class="ft">Indicadores del dashboard para el 31 de diciembre de 2024 a las 20:00 h</p>
+<img src="img_tab_kpis.png" alt="Indicadores del dashboard">
+<p class="nota"><i>Nota.</i> PM<sub>10</sub> observado de 55 µg/m³ y predicciones de 74, 82 y 78 µg/m³ para las tres horas siguientes. Captura del dashboard elaborado por el equipo.</p></figure>
+<figure><p class="fn" data-fig="1">Figura 22</p><p class="ft">Vista principal del tablero operativo para el 31 de diciembre de 2024 a las 20:00 h</p>
+<img src="img_tab_grid.png" alt="Vista principal del tablero">
+<p class="nota"><i>Nota.</i> Se muestran las últimas 24 horas observadas, la franja histórica, la predicción con su intervalo, la recomendación, el historial de diciembre, las horas de riesgo del mes y el desempeño del modelo. Captura del dashboard elaborado por el equipo.</p></figure>
+</section>
+<section class="flow">
+<figure><p class="fn" data-fig="1">Figura 23</p><p class="ft">Validación de una predicción en la noche de Navidad de 2024</p>
+<img src="img_tab_now_navidad.png" alt="Caso de Navidad 2024" style="width:72%">
+<p class="nota"><i>Nota.</i> Predicción realizada el 24 de diciembre de 2024 a las 22:00 h (37, 34 y 38 µg/m³) y valores medidos después (46, 47 y 77 µg/m³, círculos vacíos). Captura del dashboard elaborado por el equipo.</p></figure>
+<p>El caso de la Figura 23 muestra por qué el pronóstico se acompaña del contexto histórico. El modelo no anticipó el aumento de la madrugada de Navidad, que depende de eventos externos y no de lo ocurrido en las horas previas; sin embargo, el análisis histórico (sección 3.4) indica que esas noches presentan picos de forma recurrente. Para el 24 y el 31 de diciembre, la agencia debe guiarse por el historial además del modelo.</p>
+<p>La información útil para la toma de decisiones que se deriva del análisis es la siguiente:</p>
+<ul>
+<li>Noviembre a febrero son los meses de vigilancia. En diciembre y enero las horas con menor concentración son de las 15 a las 18 h, y las de mayor concentración, de las 7 a las 10 h y de las 20 a las 23 h.</li>
+<li>La predicción a +1 hora es suficientemente confiable para reprogramar la atención en el exterior y las entregas; la de +3 horas sirve como aviso para prepararse.</li>
+<li>Del 24 de diciembre al 1 de enero conviene planear una operación especial sin esperar la señal del modelo.</li>
+<li>En los días con poco viento (menos de 1.5 m/s) suelen registrarse las concentraciones más altas; en esos días conviene reforzar la extracción del asador para no añadir humo evitable.</li>
+</ul>
+</section>
+
+<!-- ======================= 8. CONCLUSIONES ======================= -->
+<section class="flow">
+<h2 data-toc="1" style="margin-top:24pt">8. Conclusiones</h2>
+<p><strong>Respecto a la primera pregunta guía,</strong> el PM<sub>10</sub> de la estación TLA no presenta una tendencia de diez años demostrable (pendiente de Sen de +0.57 µg/m³ por año; p = 0.38). Su comportamiento está dominado por patrones que se repiten: la temporada seca, en particular diciembre y enero; el ciclo diario, con máximos por la mañana y al anochecer; la reducción de los domingos; la dispersión asociada al viento y a la lluvia; y los picos extremos de las madrugadas de Navidad y Año Nuevo, de hasta 594 µg/m³. La variación entre años es considerable: 2023 se ubicó 12.4 µg/m³ por encima de lo habitual y 2024, 4.6 µg/m³ por debajo, lo que matiza la mejora observada en el Sprint 2. La asociación más fuerte del PM<sub>10</sub> fue con el NO<sub>2</sub> (ρ = +0.60), lo que sugiere una contribución del tránsito vehicular.</p>
+<p><strong>Respecto a la segunda pregunta guía,</strong> un modelo de gradient boosting sí puede anticipar el PM<sub>10</sub>: en un año que no se utilizó para el ajuste obtuvo un R² de 0.74, 0.56 y 0.49 a +1, +2 y +3 horas, y superó a la persistencia y a la regresión lineal en los tres horizontes. La confiabilidad disminuye con el horizonte y en los episodios intensos, ya que el modelo suaviza los extremos y reacciona con retraso a los cambios bruscos. Por esa razón, la predicción se comunica mejor cuando se acompaña de su intervalo, del valor habitual para esa hora y del error del modelo, y cuando se distingue de forma explícita qué es un dato observado, qué es una referencia histórica y qué es una estimación.</p>
+<p>El análisis de la señal confirmó estos patrones desde el dominio de la frecuencia: los ciclos anual y de 12 horas son los dominantes, el ciclo diario es más de tres veces más amplio en diciembre que en septiembre y, con filtros aplicados sólo a tramos continuos, la componente lenta y el ciclo diario explican en conjunto alrededor de tres cuartas partes de la varianza horaria. Esto justifica que el modelo combine la concentración reciente con la hora del día y la época del año.</p>
+<p>Finalmente, la revisión de diez años permitió identificar problemas de calidad de los registros (humedad, precipitación, ozono y ausencia de PM<sub>10</sub> en 2020) que no eran evidentes en los sprints anteriores. Estos hallazgos se reportaron como limitaciones en lugar de corregirse artificialmente, en congruencia con los criterios del proyecto.</p>
+
+<!-- ======================= 9. LIMITACIONES ======================= -->
+<h2 data-toc="1" style="margin-top:24pt">9. Limitaciones</h2>
+<ul>
+<li><strong>Cobertura.</strong> Sólo cinco de los diez años son representativos para PM<sub>10</sub> y 2020 no tiene registros. Las comparaciones entre años se realizaron con anomalías mensuales; aun así, los años parciales (2016, 2019, 2021 y 2022) se interpretan con cautela.</li>
+<li><strong>PM<sub>2.5</sub>.</strong> El contaminante que con mayor frecuencia determinó la categoría diaria en el Sprint 2 sólo tiene 28 meses válidos, por lo que no fue posible analizarlo a diez años ni modelarlo.</li>
+<li><strong>Calidad de los sensores.</strong> El O<sub>3</sub> cambia de nivel en mayo de 2017; la humedad está atorada desde agosto de 2023; la precipitación de 2017 y 2023 no es plausible; y no hay temperatura en 2021 ni en 2024, ni dirección del viento en 2024. Estos datos se marcaron o excluyeron, sin corregirse.</li>
+<li><strong>Categoría diaria.</strong> La categoría que se presenta por día resume el promedio de 24 horas; la NOM-172-SEMARNAT-2023 comunica el índice cada hora con el promedio ponderado de 12 horas. Además, los intervalos vigentes desde 2024 se aplicaron de forma retrospectiva a los años anteriores.</li>
+<li><strong>Datos validados.</strong> El modelo se evaluó con datos históricos ya validados. En una operación en tiempo real los datos llegarían sin validar y con más huecos, por lo que el error esperado sería mayor.</li>
+<li><strong>Eventos externos.</strong> El modelo no anticipa episodios originados por eventos sin señal previa, como la pirotecnia o los incendios.</li>
+<li><strong>Intervalo de predicción.</strong> El intervalo del 80 % cubrió entre 67 % y 72 % de las horas de 2024.</li>
+<li><strong>Umbral operativo.</strong> El umbral de alerta de 60 µg/m³ por hora y los colores de la recomendación son criterios del equipo y no categorías oficiales.</li>
+<li><strong>Asociación y causalidad.</strong> Las relaciones con la meteorología, el tránsito y las fiestas son descriptivas y no demuestran causas.</li>
+</ul>
+</section>
+
+<!-- ======================= 10. EVIDENCIAS ======================= -->
+<section class="flow">
+<h2 data-toc="1" style="margin-top:24pt">10. Evidencias</h2>
+<p>Como evidencia técnica del Sprint 3 se presentan el repositorio de GitHub (Equipo 4, 2026b) y el dashboard final (Tabla 15). El repositorio contiene los programas de procesamiento, análisis y modelado en Python, los datos procesados, las figuras, los modelos entrenados, el dashboard y este reporte; su archivo <span class="mono">README.md</span> describe la estructura y los pasos de reproducción, y el archivo <span class="mono">docs/decisiones_metodologicas.md</span> registra los criterios aplicados.</p>
+<div class="tabla">
+<p class="tn" data-tab="1">Tabla 15</p><p class="tt">Entregables del Sprint 3</p>
+<table><thead><tr><th style="width:32%">Entregable</th><th>Ubicación</th></tr></thead><tbody>
+<tr><td>Reporte final del Sprint 3</td><td>Este documento</td></tr>
+<tr><td>Dashboard final de la agencia y presentación</td><td class="mono" style="font-size:9.5pt">https://claude.ai/artifact/B1DGeB3vbE7hGXrPbGiXWH</td></tr>
+<tr><td>Código y evidencia técnica</td><td class="mono" style="font-size:9.5pt">https://github.com/JonaHyperFC/Analisis-Historico-Prediccion-Calidad-Aire-Tlaquepaque</td></tr>
+</tbody></table>
+<p class="nota"><i>Nota.</i> Elaboración propia.</p></div>
+<p>Para reproducir el análisis se requiere Python 3.10 o superior y las bibliotecas indicadas en <span class="mono">requirements.txt</span>. Con los diez archivos anuales en la carpeta <span class="mono">data/raw/</span>, se ejecutan desde la raíz del repositorio los siguientes comandos:</p>
+<div class="bloque">python src/01_preparacion.py<br>python src/pipeline_aire.py<br>python src/02_historico.py<br>python src/03_modelo.py<br>python src/05_senales.py<br>python src/04_exportar_tablero.py</div>
+<p>La semilla del modelo es fija, por lo que los resultados son idénticos en cada ejecución. Todas las cifras de este reporte provienen de las tablas generadas en <span class="mono">data/processed/</span>.</p>
+</section>
+
+<!-- ======================= REFERENCIAS ======================= -->
+<section class="sec refs">
+<h2 data-toc="1">Referencias</h2>
+<p>Alcantar López, J. E., Acosta Arreola, A. Y., y Venegas García, E. Y. (2026). <em>Análisis de calidad del aire anual 2023-2024 Tlaquepaque</em> [Repositorio de código]. GitHub. https://github.com/JonaHyperFC/Analisis-Calidad-Aire-Anual-2023-2024-Tlaquepaque</p>
+<p>Butterworth, S. (1930). On the theory of filter amplifiers. <em>Experimental Wireless and the Wireless Engineer, 7</em>, 536–541.</p>
+<p>Equipo 4. (2026a). <em>Calidad del aire Tlaquepaque marzo 2024</em> [Repositorio de código]. GitHub. https://github.com/Yapower/calidad-aire-tlaquepaque-marzo-2024</p>
+<p>Equipo 4. (2026b). <em>Análisis histórico y predicción de la calidad del aire en Tlaquepaque 2015-2024</em> [Repositorio de código]. GitHub. https://github.com/JonaHyperFC/Analisis-Historico-Prediccion-Calidad-Aire-Tlaquepaque</p>
+<p>Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. <em>The Annals of Statistics, 29</em>(5), 1189–1232. https://doi.org/10.1214/aos/1013203451</p>
+<p>Hirsch, R. M., Slack, J. R., y Smith, R. A. (1982). Techniques of trend analysis for monthly water quality data. <em>Water Resources Research, 18</em>(1), 107–121. https://doi.org/10.1029/WR018i001p00107</p>
+<p>Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: Principles and practice</em> (3.ª ed.). OTexts. https://otexts.com/fpp3/</p>
+<p>Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., y Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. En <em>Advances in Neural Information Processing Systems 30</em> (pp. 3146–3154). Curran Associates.</p>
+<p>Lomb, N. R. (1976). Least-squares frequency analysis of unequally spaced data. <em>Astrophysics and Space Science, 39</em>(2), 447–462. https://doi.org/10.1007/BF00648343</p>
+<p>Mann, H. B. (1945). Nonparametric tests against trend. <em>Econometrica, 13</em>(3), 245–259. https://doi.org/10.2307/1907187</p>
+<p>MathWorks. (s.f.). <em>Core Signal Processing Techniques in MATLAB</em> [Ruta de aprendizaje en línea]. MATLAB Academy. Recuperado el 30 de noviembre de 2026, de https://matlabacademy.mathworks.com/details/core-signal-processing-techniques-in-matlab/lpmlcspt</p>
+<p>Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., y Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. <em>Journal of Machine Learning Research, 12</em>, 2825–2830.</p>
+<p>Scargle, J. D. (1982). Studies in astronomical time series analysis. II. Statistical aspects of spectral analysis of unevenly spaced data. <em>The Astrophysical Journal, 263</em>, 835–853. https://doi.org/10.1086/160554</p>
+<p>Secretaría de Medio Ambiente y Desarrollo Territorial. (s.f.). <em>Datos históricos de calidad del aire</em> [Conjunto de datos]. Gobierno del Estado de Jalisco. Recuperado el 30 de noviembre de 2026, de https://aire.jalisco.gob.mx/Dhistoricos</p>
+<p>Secretaría de Medio Ambiente y Recursos Naturales. (2024, 25 de enero). <em>Norma Oficial Mexicana NOM-172-SEMARNAT-2023, Lineamientos para la obtención y comunicación del índice de calidad del aire y riesgos a la salud</em>. Diario Oficial de la Federación. https://sidof.segob.gob.mx/notas/docFuente/5715154</p>
+<p>Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall’s tau. <em>Journal of the American Statistical Association, 63</em>(324), 1379–1389. https://doi.org/10.1080/01621459.1968.10480934</p>
+<p>Spearman, C. (1904). The proof and measurement of association between two things. <em>The American Journal of Psychology, 15</em>(1), 72–101. https://doi.org/10.2307/1412159</p>
+<p>Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., … SciPy 1.0 Contributors. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. <em>Nature Methods, 17</em>(3), 261–272. https://doi.org/10.1038/s41592-019-0686-2</p>
+</section>
+
+</body>
+</html>

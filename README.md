@@ -19,7 +19,7 @@ Análisis y Visualización de la Información · 26B · CUCEI, Universidad de Gu
 data/raw/        Bases originales de SEMADET, una por año (BD_2015.xlsx ... BD_2024.xlsx). No se modifican.
 data/processed/  Resultados del procesamiento (CSV y JSON).
 src/             Código, en el orden en que se ejecuta.
-figures/         Gráficas del análisis histórico (H1-H9) y del modelo (M1-M6).
+figures/         Gráficas del análisis histórico (H1-H9), del análisis de señal (S1-S4) y del modelo (M1-M6).
 models/          Modelos entrenados (+1, +2 y +3 h).
 dashboard/       Tablero final y presentación (index.html) con sus datos (datos_tablero.json).
 reports/         Reporte final en PDF.
@@ -37,6 +37,7 @@ python src/01_preparacion.py         # extrae TLA 2015-2024, cobertura y marcas 
 python src/pipeline_aire.py          # indicadores y categorías NOM-172 (el mismo del Sprint 2)
 python src/02_historico.py           # análisis de 10 años: tablas y figuras H1-H9
 python src/03_modelo.py              # modelo de PM10 a +1, +2 y +3 h: métricas y figuras M1-M6  (~3 min)
+python src/05_senales.py             # remuestreo, espectro, espectrograma y filtros: figuras S1-S4
 python src/04_exportar_tablero.py    # datos del tablero (dashboard/datos_tablero.json)
 ```
 
@@ -51,6 +52,7 @@ Los resultados son reproducibles: la semilla del modelo es fija (`random_state=0
 - La estacionalidad domina: diciembre-enero promedian 60-62 µg/m³ y agosto-septiembre 29 µg/m³.
 - 2023 fue el año más alto (+12.4 µg/m³ sobre lo normal del mes) y 2024 volvió por debajo (−4.6).
 - Las madrugadas de Navidad y Año Nuevo tienen los picos horarios más altos de la década (hasta 594 µg/m³ el 25 de diciembre de 2018).
+- Análisis de señal: los ciclos dominantes son el anual (8.7 % de la varianza horaria) y el de 12 h (4.2 %, por los dos picos diarios de las 8 h y 21 h). El ciclo diario filtrado tiene amplitud de ±38 µg/m³ en diciembre y ±11 en septiembre.
 
 **Modelo (prueba en 2024, gradient boosting)**
 
@@ -73,6 +75,7 @@ Los resultados son reproducibles: la semilla del modelo es fija (`random_state=0
 | `validez_meteorologia.csv` | Cobertura y exclusiones de humedad y lluvia |
 | `correlaciones_spearman_10a.csv` | PM₁₀ y O₃ contra viento, humedad, lluvia, temperatura, NO₂ y CO |
 | `fiestas_decembrinas.csv` | Pico de madrugada en Navidad y Año Nuevo contra las demás noches |
+| `senales_*.csv`, `cifras_senales.json` | Series remuestreadas, periodograma, picos, espectrograma y resultados de los filtros |
 | `modelo_metricas.csv` | MAE, RMSE y R² por horizonte y modelo (validación 2023 y prueba 2024) |
 | `predicciones_2024.csv` | Cada predicción de 2024 con su observado, error e intervalo |
 | `modelo_error_por_*.csv` | Error por nivel de concentración, tamaño del cambio, hora y mes |
